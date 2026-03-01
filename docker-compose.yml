@@ -15,18 +15,6 @@ services:
     networks:
       - model-net
 
-  model:
-    image: ollama/ollama
-    container_name: qwen2.5-0.5b-instruct
-    command: [ "run", "qwen2.5:0.5b-instruct" ]
-    environment:
-      - "OLLAMA_HOST=http://server:11434"
-    depends_on:
-      server:
-        condition: service_healthy
-    networks:
-      - model-net
-
 networks:
   model-net: {}
 

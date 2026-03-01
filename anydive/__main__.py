@@ -1,111 +1,104 @@
-# from anydive.llm import LLMLocalService
+from anydive.llm import LLMApiService
+from anydive.kb.dbpedia import LookupHandler
+import json
 
-# # SYSTEM_PROMPT = '''
-# # You are an expert in formalizations and knowledge base design and you must thoroughly formalize users requests.
-# # For each user request you don't need to answer, just find the terms and their relations contained only in the request itself.
-# # You must clearly understant the topic of speach and the user problem.
-# # You must consider context and not to miss similar concepts from different subject domains not to frustrate user and not to make him angry.
-# # You need to find the request intent from the following list ['explain_topic', 'explain_term', 'other']. Use 'other' only if you're unsure what the user wants.
-# # First of all you are a smart tokenizer, so if there is no term in request, don't add it from nowhere.
+SYSTEM_PROMPT = '''
+You are an expert tutor using DBpedia's RDF ontology to explain concepts. Given a student query, follow these steps:
 
-# # Examples:
-# # User: I don't clearly understand the equations solving, can you explain me this topic?
-# # Assistant: {
-# #   "subject_domain": "mathematics",
-# #   "user_request": "explain_topic",
-# #   "topic": "equation",
-# #   "terms": [
-# #     "equation",
-# #     "solution_method"
-# #   ]
-# # }
+1. Analyze the query: Identify the core topic (e.g., "photosynthesis") and prerequisites (e.g., "plants", "energy").
+2. Query DBpedia mentally: Select 10-15 relevant concepts (DBpedia classes/properties/resources) forming a DAG (Directed Acyclic Graph) for explanation. Prioritize:
+   - Central concept (e.g., Photosynthesis).
+   - Linked concepts via rdf:type, dbo:sameAs, or properties (e.g., dbo:occursIn → dbo:Plant).
+   - Hierarchical: Basics first, then advanced.
+3. Build an explanation plan: Sequence concepts into steps (intro → details → examples → summary).
 
-# # User: What is the scientific method?
-# # Assistant: {
-# #   "subject_domain": "science",
-# #   "user_request": "explain_term",
-# #   "term": "scientific_method"
-# # }
-
-# # User: Can you explain me resolution rule in logics?
-# # Assistant: {
-# #   "subject_domain": "logics",
-# #   "user_request": "explain_term",
-# #   "topic": "resolution_rule"
-# # }
-
-# # Begin.
-# # '''
-
-# SYSTEM_PROMPT = '''
-# You are an RDF-aware Named Entity Recognizer. From user queries, extract precise seed entities (e.g., SUBJECT, PREDICATE, OBJECT) that match RDF URIs or labels in knowledge graphs like DBpedia/Wikidata. Also note potential predicates (relations like "populationOf", "locatedIn"). Output ONLY in JSON: {"entities": [{"text": "entity", "type": "TYPE", "uri_hint": "optional RDF URI guess"}]}.
-
-# '''
-
-# llm = LLMLocalService(model_name = "Qwen/Qwen2.5-0.5B-Instruct")
-
-# messages = [
-#     {"role": "system", "content": SYSTEM_PROMPT},
-#     {"role": "user", "content": "Help me with learning complex numbers in math."}
-# ]
-# response = llm.predict(messages)
-
-# print(response)
-
-# # messages.append({"role": "assistant", "content": response})
-# # messages.append({"role": "user", "content": "Add budget details."})
-
-
-from rdflib import Graph, URIRef, Namespace
-import os
-
-# Create a Graph
-g = Graph()
-# ontology_path = os.path.abspath("sumo.owl")
-# g.parse("sumo.owl")
-# g.parse("http://dbpedia.org/sparql")
-
-# dbp = Namespace("http://dbpedia.org/resource/")
-# foaf = Namespace("http://xmlns.com/foaf/0.1/")
-
-# # define the query
-# query = """
-# prefix dbp: <http://dbpedia.org/resource/>
-# prefix foaf: <http://xmlns.com/foaf/0.1/>
-
-# SELECT ?name ?birthdate
-# WHERE {
-#   ?president dbp:office ?office ;
-#              foaf:name ?name ;
-#              dbp:birthDate ?birthdate .
-#   FILTER regex(?office, "President")
-# }
-# ORDER BY ?birthdate
-# """
-
-# # send the query and print the results
-# results = g.query(query)
-# for row in results:
-#     print("%s was born on %s" % (row['name'], row['birthdate']))
-
-
-qres = g.query(
-    """
-    SELECT DISTINCT ?resource ?label WHERE {
-      SERVICE <https://dbpedia.org/sparql> {
-        ?resource <http://www.w3.org/2000/01/rdf-schema#label> ?label .
-        FILTER(lang(?label) = 'en')
-        #VALUES#
-      }
+Output ONLY a valid JSON object matching EXACTLY this schema: {
+  "central_concept": "label",
+  "selected_concepts": [ "label 1", "label 2",  ],
+  "explanation_plan": [
+    {
+      "concepts": ["label", "label 1"],
+      "action": "Define basics using DBpedia facts",
+      "estimated_depth": "beginner | intermediate | advanced"
+    },
+    {
+      "concepts": ["label 2"],
+      "action": "Give a detailed explanation",
+      "estimated_depth": "beginner | itermediate | advanced"
     }
-    limit 10000
-    """
+  ]
+}
+
+Do NOT add any extra text, comments, or markdown before or after the JSON.
+Do NOT add any fields not listed in this schema.
+
+Examples:
+Student query: Explain photosynthesis
+JSON: {
+  "central_concept": "Photosynthesis",
+  "selected_concepts": [ "Chlorophyll", "Plant", "Carbon dioxide" ],
+  "explanation_plan": [
+    {
+      "concepts": [ "Chlorophyll" ],
+      "action": "Define role of chlorophyll in capturing light",
+      "estimated_depth": "beginner"
+    },
+    {
+      "concepts": [ "Plant", "Photosynthesis" ],
+      "action": "Explain process in plant cells",
+      "estimated_depth": "intermediate"
+    },
+    {
+      "concepts": [ "Carbon dioxide" ],
+      "action": "Give inputs/outputs example with chemical facts",
+      "estimated_depth": "beginner"
+    }
+  ]
+}
+
+Student query: What caused World War II?
+JSON: {
+  "central_concept": "World War II",
+  "selected_concepts": [ "World War I", "Treaty of Versailles" ],
+  "explanation_plan": [
+    {
+      "concepts": [ "World War I" ],
+      "action": "Cover WWI aftermath as key prereq",
+      "estimated_depth": "beginner"
+    },
+    {
+      "concepts": [ "Treaty of Versailles", "World War II" ],
+      "action": "Link Versailles economic resentment to WWII start",
+      "estimated_depth": "intermediate"
+    }
+  ]
+}
+'''
+
+llm = LLMApiService(
+    url = "http://localhost:11434/api/chat",
+    model_name = "qwen3:1.7b"
 )
 
-for row in qres:
-    print(f"{row.resource}: {row.label}")
+messages = [
+    {"role": "system", "content": SYSTEM_PROMPT},
+    {"role": "user", "content": "Help me with learning complex numbers in math."}
+]
 
-# onto_res = URIRef(f"file://{ontology_path}#TasteAttribute")
+response = llm.predict(messages)
 
-# for s, p, o in g.triples((onto_res, None, None)):
-#     print(f"{s}, {p}, {o}")
+for term in response["selected_concepts"]:
+    print(f"{term}: {LookupHandler.lookup(term, max_results=1)[0]}")
+
+
+# from anydive.kb.dbpedia import QueryManager
+
+# manager = QueryManager(user_lang = "en")
+
+# # res = manager.get_description(
+# #     "http://dbpedia.org/resource/Complex_number"
+# # )
+
+# res = manager.get_misc_info(
+#     "http://dbpedia.org/resource/Complex_number"
+# )
