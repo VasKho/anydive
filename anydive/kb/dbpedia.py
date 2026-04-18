@@ -1,5 +1,5 @@
 from rdflib import Graph, URIRef, Namespace
-from rdflib.namespace import RDFS
+from rdflib.namespace import RDFS, OWL
 from rdflib.plugins.sparql import prepareQuery
 
 import requests as rq
@@ -33,7 +33,8 @@ class QueryManager:
         ns = {
             "rdfs": RDFS,
             "dbo": Namespace("http://dbpedia.org/ontology/"),
-            "dbp": Namespace("http://dbpedia.org/property/")
+            "dbp": Namespace("http://dbpedia.org/property/"),
+            "owl": OWL
         }
 
         self.description_query = prepareQuery(
@@ -55,7 +56,9 @@ class QueryManager:
                 FILTER (
                   ?p != dbo:description &&
                   ?p != rdfs:label &&
-                  ?p != dbp:wikiPageUsesTemplate)
+                  ?p != dbp:wikiPageUsesTemplate &&
+                  ?p != dbo:wikiPageWikiLink &&
+                  ?p != owl:sameAs)
                 OPTIONAL {{
                   ?p rdfs:label ?plabel .
                   FILTER(lang(?plabel) = '{kwargs['user_lang']}')

@@ -15,7 +15,7 @@ class LLMLocalService(LLMService):
         self.tokenizer = AutoTokenizer.from_pretrained(
             self.save_path,
             local_files_only=True,
-            fix_mistral_regex=True
+            fix_mistral_regex=True,
         )
         self.model = AutoModelForCausalLM.from_pretrained(
             self.save_path,
@@ -39,7 +39,8 @@ class LLMLocalService(LLMService):
         text = self.tokenizer.apply_chat_template(
             messages,
             tokenize=False,
-            add_generation_prompt=True
+            add_generation_prompt=False,
+            enable_thinking=False,
         )
         model_inputs = self.tokenizer(
             [text],
@@ -50,12 +51,12 @@ class LLMLocalService(LLMService):
             **model_inputs,
             max_new_tokens=512
         )
-        generated_ids = [
-            output_ids[len(input_ids):] for input_ids, output_ids in zip(model_inputs.input_ids, generated_ids)
-        ]
 
-        response = self.tokenizer.batch_decode(
-            generated_ids,
-            skip_special_tokens=True
-        )[0]
+        output_ids = generated_ids[0][len(model_inputs.input_ids[0]):].tolist()
+        try:
+            index = len(output_ids) - output_ids[::-1].index(151668)
+        except ValueError:
+            index = 0
+
+        response = self.tokenizer.decode(output_ids[index:], skip_special_tokens=True).strip("\n")
         return response
