@@ -1,39 +1,38 @@
-from anydive.llm import LLMLocalService
-from anydive.kb.dbpedia import LookupHandler, QueryManager
-import json
+from anydive.kb import wikidata as wd
+from anydive.llm import LLMApiService
 
-from .prompts import *
+from . import prompts
 
-class TutoringSession:
-    def __init__(self, request: str):
-        self.llm = LLMLocalService(
-            model_name = "Qwen/Qwen3-1.7B"
-        )
-        self.qmanager = QueryManager(user_lang = "en")
-        self.history = [
-            {"role": "system", "content": PLANNING_SYSTEM_PROMPT}
-        ]
+
+class UserSession:
+    def __init__(self, llm: LLMApiService):
+        self.llm = llm
+        self.qmanager = wd.QueryManager(user_lang="en")
+        self.history = [{"role": "system", "content": prompts.NER_INTENT_EXTRACT}]
         self.concepts = {}
-        self._build_learning_plan(request)
 
-    def _build_learning_plan(self, request: str):
-        self.history.append({ "role": "user", "content": request })
-        self.plan = json.loads(self.llm.predict(self.history))
+    def run(self, request: str):
+        intent_dict = self.extract_intent(request)
+        items = self.filter_items(request, intent_dict["entities"])
+        print(items)
 
-    def _lookup_concept(self, concept):
-        if concept in self.concepts:
-            return self.concepts[concept]
+    def extract_intent(self, user_request: str) -> dict[str, str | list[str]]:
+        history = [{"role": "system", "content": prompts.NER_INTENT_EXTRACT}]
+        history.append({"role": "user", "content": user_request})
+        intent_dict = self.llm.predict(history)
+        return intent_dict
 
-        res = LookupHandler.lookup(concept, max_results=1)[0]
-        self.concepts.update({ concept: res })
-        return res
-
-    def _process_stage(self, stage):
-        for term in stage["concepts"]:
-            term = self._lookup_concept(term)
-            descr = self.qmanager.get_description(term['res'][0])
-            info = self.qmanager.get_misc_info(term['res'][0])
-
-    def learn(self):
-        for stage in self.plan:
-            self._process_stage(stage)
+    def filter_items(self, user_request: str, items: list[str]) -> list[str]:
+        stage_input = {
+            "request": user_request,
+            "items": {
+                entity: [
+                    {item["res"]: self.qmanager.get_description(item["res"])}
+                    for item in wd.LookupHandler.lookup(entity, 50)[:5]
+                ]
+                for entity in items
+            },
+        }
+        history = [{"role": "system", "content": prompts.FILTER_ITEMS}]
+        history.append({"role": "user", "content": str(stage_input)})
+        return self.llm.predict(history)
