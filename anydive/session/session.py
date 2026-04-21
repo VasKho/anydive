@@ -8,13 +8,11 @@ class UserSession:
     def __init__(self, llm: LLMApiService):
         self.llm = llm
         self.qmanager = wd.QueryManager(user_lang="en")
-        self.history = [{"role": "system", "content": prompts.NER_INTENT_EXTRACT}]
-        self.concepts = {}
 
     def run(self, request: str):
         intent_dict = self.extract_intent(request)
         items = self.filter_items(request, intent_dict["entities"])
-        print(items)
+        print(self.find_domains(request, items))
 
     def extract_intent(self, user_request: str) -> dict[str, str | list[str]]:
         history = [{"role": "system", "content": prompts.NER_INTENT_EXTRACT}]
@@ -35,4 +33,22 @@ class UserSession:
         }
         history = [{"role": "system", "content": prompts.FILTER_ITEMS}]
         history.append({"role": "user", "content": str(stage_input)})
+        return self.llm.predict(history)
+
+    def find_domains(self, user_request: str, entities: list[str]) -> str:
+        concepts = [self.qmanager.find_domain(concept) for concept in entities]
+        domains = []
+        for c in concepts:
+            classes = [list(cl.keys())[0] for cl in c["classes"]]
+            instances = [list(inst.keys())[0] for inst in c["instances"]]
+            domains += c["facets"] + c["parts"] + classes + instances
+        history = [{"role": "system", "content": prompts.FIND_DOMAINS}]
+        history.append(
+            {
+                "role": "user",
+                "content": user_request
+                + " Here is my list list of recommendations: "
+                + str(domains),
+            }
+        )
         return self.llm.predict(history)

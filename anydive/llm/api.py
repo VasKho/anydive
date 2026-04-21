@@ -15,5 +15,7 @@ class LLMApiService(LLMService):
             self.url,
             json={"model": self.model_name, "messages": message, "stream": False},
         )
-
-        return json.loads(resp.json()["message"]["content"])
+        try:
+            return json.loads(resp.json()["message"]["content"])
+        except ValueError:
+            return resp.json()["message"]["content"]
