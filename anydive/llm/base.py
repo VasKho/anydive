@@ -1,5 +1,6 @@
 from abc import ABC
 
+
 class LLMService(ABC):
     def __init__(self, **kwargs):
         pass
