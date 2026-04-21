@@ -1,11 +1,11 @@
 from anydive.kb import wikidata as wd
-from anydive.llm import LLMApiService
+from anydive.llm_service import LLMService
 
 from . import prompts
 
 
 class UserSession:
-    def __init__(self, llm: LLMApiService):
+    def __init__(self, llm: LLMService):
         self.llm = llm
         self.qmanager = wd.QueryManager(user_lang="en")
 
