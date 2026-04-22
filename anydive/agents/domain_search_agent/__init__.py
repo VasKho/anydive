@@ -9,7 +9,8 @@ class DomainSearchAgent:
         self.qm = wd.QueryManager(user_lang="en")
         self.llm = llm
 
-    def run(self, user_request: str, entities: list[str]) -> str:
+    def run(self, user_request: str, params: dict[str, any] = {}) -> str:
+        entities = params["entities"]
         concepts = [self.qm.find_domain(concept) for concept in entities]
         domains = []
         for c in concepts:
@@ -25,5 +26,4 @@ class DomainSearchAgent:
                 + str(domains),
             }
         )
-        print("AAAAAA")
         return self.llm.predict(history)

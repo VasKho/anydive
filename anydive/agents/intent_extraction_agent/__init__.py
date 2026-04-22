@@ -9,7 +9,7 @@ class IntentExtractionAgent:
         self.qm = wd.QueryManager(user_lang="en")
         self.llm = llm
 
-    def run(self, request: str):
+    def run(self, request: str, params: dict[str, any] = {}):
         history = [{"role": "system", "content": NER_INTENT_EXTRACT}]
         history.append({"role": "user", "content": request})
         intent_dict = self.llm.predict(history)
