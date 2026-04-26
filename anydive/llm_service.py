@@ -1,4 +1,6 @@
+import asyncio
 import json
+from collections.abc import Callable
 
 import requests as rq
 
@@ -7,21 +9,19 @@ class LLMService:
     def __init__(self, **kwargs):
         self.url = kwargs["url"]
         self.default_request_params = {
-          "model": kwargs["model_name"],
-          "temperature": 0.6,
+            "model": kwargs["model_name"],
+            "temperature": 0.6,
         }
 
-    def predict(self, message, model_params: dict[str, str] = {}, stream: bool = False):
+    def predict(self, message, model_params: dict[str, str] = {}, think: bool = False):
         resp = rq.post(
             self.url,
             json={
                 **self.default_request_params,
                 **model_params,
-                "chat_template_kwargs": { "enable_thinking": False },
+                "chat_template_kwargs": {"enable_thinking": think},
                 "messages": message,
-                "stream": stream,
             },
-            stream = stream,
         )
 
         resp_json = resp.json()["choices"][0]["message"]["content"]
@@ -30,5 +30,34 @@ class LLMService:
         except ValueError:
             return resp_json
 
-    def predict_thinking(self, message, model_params: dict[str, str] = {}, stream: bool = False):
-        pass
+    async def predict_stream(
+        self,
+        message,
+        callback: Callable[[str], ...] = lambda x: None,
+        model_params: dict[str, str] = {},
+        think: bool = False,
+    ):
+        resp = rq.post(
+            self.url,
+            json={
+                **self.default_request_params,
+                **model_params,
+                "chat_template_kwargs": {"enable_thinking": think},
+                "messages": message,
+                "stream": True,
+            },
+            stream=True,
+        )
+
+        ansAccumulator = ""
+        for tok in resp.iter_lines():
+            if tok:
+                tok = tok.decode("utf-8")[6:]
+                if tok == "[DONE]":
+                    callback(ansAccumulator)
+                    break
+                delta = json.loads(tok)["choices"][0]["delta"]
+                if delta and "content" in delta and delta["content"]:
+                    ansAccumulator += delta["content"]
+                    yield delta["content"]
+                    await asyncio.sleep(0.01)

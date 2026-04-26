@@ -1,20 +1,21 @@
 import json
 from datetime import date, datetime
-from typing import Dict, List
 
 from fastapi import APIRouter, Body
+from fastapi.responses import StreamingResponse
 from sqlalchemy import JSON, Date
 from sqlalchemy.ext.mutable import MutableList
 from sqlmodel import Field, Session, SQLModel, delete, select
 
 from anydive.database import engine
+from anydive.llm_service import LLMService
 
 
 class Chat(SQLModel, table=True):
     __tablename__: str = "chats"
     id: int = Field(default=None, primary_key=True)
     title: str
-    messages: List[Dict[str, str]] = Field(
+    messages: list[dict[str, str]] = Field(
         default=[], sa_type=MutableList.as_mutable(JSON)
     )
     createdAt: date = Field(sa_type=Date)
@@ -81,12 +82,32 @@ def set_title(id: int, title: str = Body()):
 
 
 @chat_router.post("/api/chat/message/{id}")
-def message(id: int, message: str = Body()):
+async def message(id: int, message: str = Body()):
+    msg = json.loads(message)
     with Session(engine) as session:
         query = select(Chat).where(Chat.id == id)
         chat = session.exec(query).first()
-        chat.messages.append(json.loads(message))
-        chat.messages.append({"role": "assistant", "content": "Sample response text"})
+        chat.messages.append(msg)
         session.add(chat)
         session.commit()
-        return "Sample response text"
+
+        def resp_callback(msg):
+            with Session(engine) as session:
+                query = select(Chat).where(Chat.id == id)
+                chat = session.exec(query).first()
+                chat.messages.append({"role": "assistant", "content": msg})
+                session.add(chat)
+                session.commit()
+
+        llm = LLMService(
+            url="http://localhost:8080/v1/chat/completions",
+            model_name="qwen35-2b",
+        )
+        return StreamingResponse(
+            llm.predict_stream([msg], callback=resp_callback),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )

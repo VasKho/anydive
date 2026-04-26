@@ -44,22 +44,29 @@ const sendMessage = async () => {
   };
   newMessage.value = "";
   currentChat.value.messages.push(userMessage);
-  // setChatTitle(userMessage);
-  const resp = await fetch(`http://localhost:8000/api/chat/message/${currentChat.value.id}`, {
+  setChatTitle(userMessage);
+
+  const response = await fetch(`http://localhost:8000/api/chat/message/${currentChat.value.id}`, {
     method: "POST",
     body: JSON.stringify(userMessage),
   });
-  await nextTick();
-  scrollToBottom();
-  autoResizeTextarea();
-  const typingMessage = {
-    role: "assistant",
-    content: "",
-  };
-  await nextTick();
-  scrollToBottom();
-  typingMessage.content = await resp.json();
-  currentChat.value.messages.push(typingMessage);
+  if (!response.ok) return;
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  currentChat.value.messages.push({ role: "assistant", content: "" });
+  const last = currentChat.value.messages.length - 1;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    const chunk = decoder.decode(value);
+    if (currentChat.value.messages[last].role === "assistant") {
+      currentChat.value.messages[last].content += chunk;
+    }
+  }
 };
 </script>
 
@@ -87,7 +94,6 @@ const sendMessage = async () => {
           </div>
           <div class="message-content">
             <p v-if="message.content">{{ message.content }}</p>
-            <div v-if="message.isTyping" class="typing-indicator"><span></span><span></span><span></span></div>
           </div>
         </div>
       </div>
