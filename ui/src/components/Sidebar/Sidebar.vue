@@ -1,0 +1,223 @@
+<script setup lang="ts">
+import { ref, onMounted, nextTick } from "vue";
+import { Icon } from "@iconify/vue";
+
+const chats = defineModel("chats");
+const currentChat = defineModel("currentChat");
+
+const sidebarCollapsed = ref(false);
+
+const toggleSidebar = () => {
+  sidebarCollapsed.value = !sidebarCollapsed.value;
+};
+
+const selectChat = async (chatId) => {
+  let resp = await fetch(`http://localhost:8000/api/chat/get/${chatId}`, {
+    method: "GET",
+  });
+  if (!resp.ok) {
+    return;
+  }
+  currentChat.value = await resp.json();
+};
+
+const getChats = async () => {
+  let resp = await fetch("http://localhost:8000/api/chat/get/", {
+    method: "GET",
+  });
+  if (!resp.ok) {
+    return;
+  }
+  chats.value = await resp.json();
+};
+
+const createNewChat = async () => {
+  let resp = await fetch("http://localhost:8000/api/chat/create", {
+    method: "POST",
+  });
+  if (!resp.ok) {
+    return;
+  }
+  const newChat = await resp.json();
+  chats.value.push(newChat);
+  currentChat.value = newChat;
+};
+
+const deleteChat = async (chatId) => {
+  let resp = await fetch(`http://localhost:8000/api/chat/delete/${chatId}`, {
+    method: "POST",
+  });
+  if (!resp.ok) {
+    return;
+  }
+  const index = chats.value.findIndex((chat) => chat.id === chatId);
+  if (index !== -1) {
+    chats.value.splice(index, 1);
+    if (currentChat.value && currentChat.value.id === chatId) {
+      currentChat.value = chats.value.length > 0 ? chats.value[0] : null;
+    }
+  }
+};
+
+onMounted(() => {
+  getChats().then(() => {
+    if (chats.value.length === 0) {
+      createNewChat();
+    }
+  });
+});
+</script>
+
+<template>
+  <div class="sidebar" :class="{ collapsed: sidebarCollapsed }">
+    <div class="sidebar-header">
+      <button class="new-chat-btn" @click="createNewChat">
+        <Icon icon="ic:baseline-plus" class="icons" />
+        <span v-if="!sidebarCollapsed">New Chat</span>
+      </button>
+      <button class="toggle-sidebar" @click="toggleSidebar">
+        <Icon icon="material-symbols:chevron-left" class="icons" v-if="!sidebarCollapsed" />
+        <Icon icon="material-symbols:chevron-right" class="icons" v-if="sidebarCollapsed" />
+      </button>
+    </div>
+
+    <div class="chat-list" v-if="!sidebarCollapsed">
+      <div
+        v-for="chat in chats"
+        :key="chat.id"
+        class="chat-item"
+        :class="{ active: currentChat && currentChat.id === chat.id }"
+        @click="selectChat(chat.id)"
+      >
+        <div class="chat-item-content">
+          <Icon icon="material-symbols:chat-outline" width="20" />
+          <span class="chat-title">{{ chat.title || "New Chat" }}</span>
+        </div>
+        <button class="delete-chat-btn" @click.stop="deleteChat(chat.id)">
+          <Icon icon="mi:delete" class="icons" />
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.sidebar {
+  width: 22vw;
+  background: #f7f7f8;
+  border-right: 1px solid #e5e5e5;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+}
+
+.sidebar.collapsed {
+  width: 9.5vw;
+}
+
+.sidebar-header {
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.new-chat-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 1vh;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #111827;
+  transition: all 0.2s;
+}
+
+.new-chat-btn:hover {
+  background: #f3f4f6;
+}
+
+.toggle-sidebar {
+  padding: 1vh;
+  background: none;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggle-sidebar:hover {
+  background: #f3f4f6;
+}
+
+.chat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #374151;
+}
+
+.chat-item:hover {
+  background: #e5e7eb;
+}
+
+.chat-item.active {
+  background: #e5e7eb;
+}
+
+.chat-item-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat-title {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.delete-chat-btn {
+  padding: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #9ca3af;
+  opacity: 0;
+  transition: all 0.2s;
+  border-radius: 4px;
+}
+
+.chat-item:hover .delete-chat-btn {
+  opacity: 1;
+}
+
+.delete-chat-btn:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.icons {
+  width: 24px;
+  height: 24px;
+}
+</style>

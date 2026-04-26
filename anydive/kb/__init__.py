@@ -1,1 +1,3 @@
-from .dbpedia import LookupHandler, QueryManager
+from . import dbpedia, wikidata
+
+__all__ = ["dbpedia", "wikidata"]

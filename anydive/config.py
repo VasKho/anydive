@@ -1,0 +1,16 @@
+import os
+
+import dotenv
+
+dotenv.load_dotenv()
+disable_docs = os.getenv("DISABLE_DOCS", None)
+
+if not disable_docs:
+    DOCS_URL = "/docs"
+    REDOC_URL = "/redocs"
+else:
+    DOCS_URL = None
+    REDOC_URL = None
+
+LLM_SERVICE_URL = os.getenv("LLM_SERVICE_URL", "http://localhost:8000")
+LLM_MODEL_NAME = os.getenv("LLM_MODEL_NAME", "qwen35-2b")
