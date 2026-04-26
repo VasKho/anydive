@@ -1,8 +1,10 @@
+import json
 from datetime import date, datetime
-from typing import List
+from typing import Dict, List
 
 from fastapi import APIRouter, Body
 from sqlalchemy import JSON, Date
+from sqlalchemy.ext.mutable import MutableList
 from sqlmodel import Field, Session, SQLModel, delete, select
 
 from anydive.database import engine
@@ -12,7 +14,9 @@ class Chat(SQLModel, table=True):
     __tablename__: str = "chats"
     id: int = Field(default=None, primary_key=True)
     title: str
-    messages: List[dict] = Field(default=[], sa_type=JSON)
+    messages: List[Dict[str, str]] = Field(
+        default=[], sa_type=MutableList.as_mutable(JSON)
+    )
     createdAt: date = Field(sa_type=Date)
 
     def to_dict(self):
@@ -74,3 +78,15 @@ def set_title(id: int, title: str = Body()):
         chat = session.exec(query).one()
         chat.title = title
         session.commit()
+
+
+@chat_router.post("/api/chat/message/{id}")
+def message(id: int, message: str = Body()):
+    with Session(engine) as session:
+        query = select(Chat).where(Chat.id == id)
+        chat = session.exec(query).first()
+        chat.messages.append(json.loads(message))
+        chat.messages.append({"role": "assistant", "content": "Sample response text"})
+        session.add(chat)
+        session.commit()
+        return "Sample response text"

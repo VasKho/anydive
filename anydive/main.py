@@ -27,11 +27,14 @@ app.add_middleware(
 #     model_name=conf.LLM_MODEL_NAME,
 # )
 
-# router = APIRouter()
+router = APIRouter()
 
 
-# @router.post("/api/process_request")
-# def process_request(request: str = Body()):
+@router.post("/api/message")
+def process_request(request: str = Body()):
+    return "Sample text"
+
+
 #     if not request:
 #         raise HTTPException(400)
 
@@ -46,8 +49,8 @@ app.add_middleware(
 #     return output["output"]
 
 
-# app.include_router(chat_router)
-# app.include_router(router)
+app.include_router(chat_router)
+app.include_router(router)
 
 # import anydive.agents as agents
 # from anydive.agents import AGENTS

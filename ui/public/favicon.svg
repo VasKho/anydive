@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e1b4b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f0a2a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#818cf8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#c084fc;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="nodeGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#c4b5fd;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </radialGradient>
+    <radialGradient id="centerGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e0e7ff;stop-opacity:1" />
+    </radialGradient>
+
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+
+  <circle cx="100" cy="100" r="96" fill="url(#bgGrad)" />
+  <circle cx="100" cy="100" r="92" fill="none" stroke="#312e81" stroke-width="1.5" stroke-dasharray="4 6" opacity="0.8"/>
+  <circle cx="100" cy="100" r="88" fill="#4c1d95" opacity="0.2" />
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#ringGrad)" stroke-width="2.5" />
+  <circle cx="100" cy="100" r="75" fill="none" stroke="#6366f1" stroke-width="0.8" opacity="0.3" stroke-dasharray="3 5" />
+  <circle cx="100" cy="42" r="10" fill="url(#nodeGrad)" filter="url(#glow)" />
+  <circle cx="100" cy="42" r="4" fill="#ffffff" opacity="0.6" />
+  <circle cx="158" cy="100" r="10" fill="url(#nodeGrad)" filter="url(#glow)" />
+  <circle cx="158" cy="100" r="4" fill="#ffffff" opacity="0.6" />
+  <circle cx="100" cy="158" r="10" fill="url(#nodeGrad)" filter="url(#glow)" />
+  <circle cx="100" cy="158" r="4" fill="#ffffff" opacity="0.6" />
+  <circle cx="42" cy="100" r="10" fill="url(#nodeGrad)" filter="url(#glow)" />
+  <circle cx="42" cy="100" r="4" fill="#ffffff" opacity="0.6" />
+  <circle cx="100" cy="100" r="14" fill="url(#centerGrad)" stroke="#a78bfa" stroke-width="2.5" filter="url(#softGlow)" />
+  <circle cx="100" cy="100" r="5" fill="#7c3aed" />
+
+  <line x1="100" y1="52" x2="100" y2="86" stroke="#a78bfa" stroke-width="2.5" opacity="0.9" />
+  <line x1="148" y1="100" x2="114" y2="100" stroke="#a78bfa" stroke-width="2.5" opacity="0.9" />
+  <line x1="100" y1="148" x2="100" y2="114" stroke="#a78bfa" stroke-width="2.5" opacity="0.9" />
+  <line x1="52" y1="100" x2="86" y2="100" stroke="#a78bfa" stroke-width="2.5" opacity="0.9" />
+  <line x1="110" y1="90" x2="148" y2="100" stroke="#c4b5fd" stroke-width="1.8" opacity="0.7" />
+  <line x1="90" y1="110" x2="52" y2="100" stroke="#c4b5fd" stroke-width="1.8" opacity="0.7" />
+  <line x1="110" y1="110" x2="148" y2="100" stroke="#c4b5fd" stroke-width="1.8" opacity="0.7" />
+  <line x1="90" y1="90" x2="52" y2="100" stroke="#c4b5fd" stroke-width="1.8" opacity="0.7" />
+
+
+  <g stroke="#fcd34d" stroke-width="2.5" stroke-linecap="round" filter="url(#glow)" opacity="1">
+    <line x1="100" y1="22" x2="100" y2="12" />
+    <line x1="131" y1="37" x2="139" y2="29" />
+    <line x1="152" y1="66" x2="162" y2="60" />
+    <line x1="131" y1="131" x2="139" y2="139" />
+    <line x1="100" y1="146" x2="100" y2="156" />
+    <line x1="69" y1="131" x2="61" y2="139" />
+    <line x1="48" y1="66" x2="38" y2="60" />
+    <line x1="69" y1="37" x2="61" y2="29" />
+  </g>
+
+
+  <circle cx="100" cy="12" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="139" cy="29" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="162" cy="60" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="139" cy="139" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="100" cy="156" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="61" cy="139" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="38" cy="60" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+  <circle cx="61" cy="29" r="2.5" fill="#fcd34d" filter="url(#glow)" />
+
+
+  <line x1="114" y1="114" x2="142" y2="142" stroke="#818cf8" stroke-width="4.5" stroke-linecap="round" opacity="1" />
+  <circle cx="145" cy="145" r="7.5" fill="none" stroke="#c4b5fd" stroke-width="3" opacity="1" />
+  <circle cx="145" cy="145" r="2" fill="#c4b5fd" opacity="0.8" />
+
+
+  <path d="M 42 100 Q 55 75 100 42" fill="none" stroke="#fcd34d" stroke-width="2" stroke-dasharray="4 5" opacity="0.8" />
+  <path d="M 158 100 Q 145 125 100 158" fill="none" stroke="#fcd34d" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.6" />
+
+  <text x="123" y="70" font-size="12" fill="#fcd34d" font-weight="bold" opacity="0.9" filter="url(#glow)">+</text>
+  <text x="70" y="130" font-size="12" fill="#fcd34d" font-weight="bold" opacity="0.9" filter="url(#glow)">+</text>
+
+  <circle cx="186" cy="100" r="3" fill="#c4b5fd" opacity="0.7" filter="url(#glow)" />
+  <circle cx="100" cy="14" r="3" fill="#c4b5fd" opacity="0.7" filter="url(#glow)" />
+  <circle cx="14" cy="100" r="3" fill="#c4b5fd" opacity="0.7" filter="url(#glow)" />
+  <circle cx="100" cy="186" r="3" fill="#c4b5fd" opacity="0.7" filter="url(#glow)" />
+</svg>
