@@ -18,7 +18,6 @@
           pkgs.python313
           pkgs.python313Packages.python-lsp-server
           pkgs.uv
-          pkgs.ollama
         ];
       };
     };
