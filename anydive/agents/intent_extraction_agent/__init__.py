@@ -1,20 +1,22 @@
+from anydive.agents.base_agent import BaseAgent
+from anydive.agents.models import AgentResponse, Message
 from anydive.kb import wikidata as wd
 from anydive.llm_service import LLMService
 
 from ._prompts import FILTER_ITEMS, NER_INTENT_EXTRACT
 
 
-class IntentExtractionAgent:
+class IntentExtractionAgent(BaseAgent):
     def __init__(self, llm: LLMService):
         self.qm = wd.QueryManager(user_lang="en")
         self.llm = llm
 
-    def run(self, request: str, params: dict[str, any] = {}):
+    def run(self, request: Message, params: dict[str, any] = {}) -> AgentResponse:
         history = [{"role": "system", "content": NER_INTENT_EXTRACT}]
-        history.append({"role": "user", "content": request})
+        history.append(request)
         intent_dict = self.llm.predict(history)
         intent_dict["entities"] = self._filter_items(request, intent_dict["entities"])
-        return intent_dict
+        return AgentResponse(self, request, [], intent_dict)
 
     def _filter_items(self, request: str, items: list[str]) -> list[str]:
         stage_input = {
