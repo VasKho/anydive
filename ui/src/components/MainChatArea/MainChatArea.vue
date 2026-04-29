@@ -78,6 +78,7 @@ const sendMessage = async () => {
 
     <div class="messages-container" ref="messagesContainer">
       <div v-if="!currentChat" class="welcome-screen">
+        <img src="/favicon.svg" />
         <h1>Anydive</h1>
         <p>Create new chat to start learning</p>
       </div>
