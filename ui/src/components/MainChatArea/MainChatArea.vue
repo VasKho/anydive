@@ -110,7 +110,7 @@ const sendMessage = async () => {
 }
 
 .chat-header {
-  padding: 2.6vh 1.5vw;
+  padding: 2.25vh 1.5vw;
   border-bottom: 1px solid #e5e5e5;
 }
 
@@ -184,26 +184,21 @@ const sendMessage = async () => {
 
 /* Input Area */
 .input-container {
-  padding: 16px 24px;
-  border-top: 1px solid #e5e5e5;
+  padding-bottom: 2vh;
   background: #ffffff;
 }
 
 .input-wrapper {
-  max-width: 800px;
+  max-width: 80%;
   margin: 0 auto;
   display: flex;
   gap: 8px;
   background: #f3f4f6;
-  border-radius: 12px;
+  border-radius: 2vh;
   padding: 8px 16px;
   border: 1px solid #e5e5e5;
   transition: border-color 0.2s;
-}
-
-.input-wrapper:focus-within {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0px 3px 0 rgba(0, 0, 0, 0.2);
 }
 
 textarea {
