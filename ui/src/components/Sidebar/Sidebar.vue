@@ -5,6 +5,8 @@ import { Icon } from "@iconify/vue";
 const chats = defineModel("chats");
 const currentChat = defineModel("currentChat");
 
+const { apiUrl } = defineProps<{ apiUrl: string }>();
+
 const sidebarCollapsed = ref(false);
 
 const toggleSidebar = () => {
@@ -12,7 +14,7 @@ const toggleSidebar = () => {
 };
 
 const selectChat = async (chatId) => {
-  let resp = await fetch(`http://localhost:8000/api/chat/get/${chatId}`, {
+  let resp = await fetch(`${apiUrl}/api/chat/get/${chatId}`, {
     method: "GET",
   });
   if (!resp.ok) {
@@ -22,7 +24,7 @@ const selectChat = async (chatId) => {
 };
 
 const getChats = async () => {
-  let resp = await fetch("http://localhost:8000/api/chat/get/", {
+  let resp = await fetch(`${apiUrl}/api/chat/get/`, {
     method: "GET",
   });
   if (!resp.ok) {
@@ -32,7 +34,7 @@ const getChats = async () => {
 };
 
 const createNewChat = async () => {
-  let resp = await fetch("http://localhost:8000/api/chat/create", {
+  let resp = await fetch(`${apiUrl}/api/chat/create`, {
     method: "POST",
   });
   if (!resp.ok) {
@@ -44,7 +46,7 @@ const createNewChat = async () => {
 };
 
 const deleteChat = async (chatId) => {
-  let resp = await fetch(`http://localhost:8000/api/chat/delete/${chatId}`, {
+  let resp = await fetch(`${apiUrl}/api/chat/delete/${chatId}`, {
     method: "POST",
   });
   if (!resp.ok) {

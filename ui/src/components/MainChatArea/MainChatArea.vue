@@ -8,6 +8,8 @@ import "vue3-markdown/dist/vue3-markdown.css";
 const currentChat = defineModel("currentChat");
 const inputField = defineModel("inputField");
 
+const { apiUrl } = defineProps<{ apiUrl: string }>();
+
 const newMessage = ref("");
 const messagesContainer = ref(null);
 
@@ -16,7 +18,7 @@ const setChatTitle = async (userMessage) => {
     return;
   }
   const newTitle = userMessage.content.substring(0, 30) + (userMessage.content.length > 30 ? "..." : "");
-  let resp = await fetch(`http://localhost:8000/api/chat/set_title/${currentChat.value.id}`, {
+  let resp = await fetch(`${apiUrl}/api/chat/set_title/${currentChat.value.id}`, {
     method: "POST",
     body: newTitle,
   });
@@ -36,7 +38,7 @@ const sendMessage = async () => {
   currentChat.value.messages.push(userMessage);
   setChatTitle(userMessage);
 
-  const response = await fetch(`http://localhost:8000/api/chat/message/${currentChat.value.id}`, {
+  const response = await fetch(`${apiUrl}/api/chat/message/${currentChat.value.id}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
