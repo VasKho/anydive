@@ -1,6 +1,5 @@
 import asyncio
 import json
-from collections.abc import Callable
 
 import requests as rq
 
@@ -29,7 +28,6 @@ class LLMService:
     async def predict_stream(
         self,
         message,
-        callback: Callable[[str], ...] = lambda x: None,
         model_params: dict[str, str] = {},
         think: bool = False,
     ):
@@ -45,16 +43,13 @@ class LLMService:
             stream=True,
         )
 
-        ansAccumulator = ""
         for tok in resp.iter_lines():
             if tok:
                 tok = tok.decode("utf-8")[6:]
                 if tok == "[DONE]":
-                    callback(ansAccumulator)
                     break
                 delta = json.loads(tok)["choices"][0]["delta"]
                 if delta and "content" in delta and delta["content"]:
-                    ansAccumulator += delta["content"]
                     yield delta["content"]
                     await asyncio.sleep(0.01)
 
