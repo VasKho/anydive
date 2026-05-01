@@ -1,33 +1,14 @@
-import json
-from datetime import date, datetime
+from datetime import datetime
 
 from fastapi import APIRouter, Body
 from fastapi.responses import StreamingResponse
-from sqlalchemy import JSON, Date
-from sqlalchemy.ext.mutable import MutableList
-from sqlmodel import Field, Session, SQLModel, delete, select
+from sqlmodel import Session, delete, select
 
+from anydive.agents import AgentRouter
 from anydive.database import engine
 from anydive.llm_service import LLMService
 
-
-class Chat(SQLModel, table=True):
-    __tablename__: str = "chats"
-    id: int = Field(default=None, primary_key=True)
-    title: str
-    messages: list[dict[str, str]] = Field(
-        default=[], sa_type=MutableList.as_mutable(JSON)
-    )
-    createdAt: date = Field(sa_type=Date)
-
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "title": self.title,
-            "messages": self.messages,
-            "createdAt": self.createdAt,
-        }
-
+from .models import Chat, Message
 
 chat_router = APIRouter()
 
@@ -82,12 +63,11 @@ def set_title(id: int, title: str = Body()):
 
 
 @chat_router.post("/api/chat/message/{id}")
-async def message(id: int, message: str = Body()):
-    msg = json.loads(message)
+async def message(id: int, message: Message):
     with Session(engine) as session:
         query = select(Chat).where(Chat.id == id)
         chat = session.exec(query).first()
-        chat.messages.append(msg)
+        chat.messages.append(message.__dict__)
         session.add(chat)
         session.commit()
 
@@ -99,15 +79,24 @@ async def message(id: int, message: str = Body()):
                 session.add(chat)
                 session.commit()
 
-        llm = LLMService(
-            url="http://localhost:8080/v1/chat/completions",
-            model_name="qwen35-2b",
+        router = AgentRouter()
+        print(
+            router.run(
+                Message(
+                    content="I'm interested in Renaissance art, but not religious topics. What domains should I explore?"
+                )
+            )
         )
-        return StreamingResponse(
-            llm.predict_stream([msg], callback=resp_callback),
-            media_type="text/event-stream",
-            headers={
-                "Cache-Control": "no-cache",
-                "X-Accel-Buffering": "no",
-            },
-        )
+        return "OK"
+    # llm = LLMService(
+    #     url="http://localhost:8080/v1/chat/completions",
+    #     model_name="qwen35-2b",
+    # )
+    # return StreamingResponse(
+    #     llm.predict_stream([msg], callback=resp_callback),
+    #     media_type="text/event-stream",
+    #     headers={
+    #         "Cache-Control": "no-cache",
+    #         "X-Accel-Buffering": "no",
+    #     },
+    # )

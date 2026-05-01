@@ -24,11 +24,7 @@ class LLMService:
             },
         )
 
-        resp_json = resp.json()["choices"][0]["message"]["content"]
-        try:
-            return json.loads(resp_json)
-        except ValueError:
-            return resp_json
+        return resp.json()["choices"][0]["message"]["content"]
 
     async def predict_stream(
         self,
@@ -61,3 +57,19 @@ class LLMService:
                     ansAccumulator += delta["content"]
                     yield delta["content"]
                     await asyncio.sleep(0.01)
+
+    def rerank(self, query: str, documents: list[str]) -> dict[str, any]:
+        resp = rq.post(
+            self.url,
+            json={
+                **self.default_request_params,
+                "query": query,
+                "documents": documents,
+            },
+        )
+        return resp.json()["results"]
+
+    def clean_json(self, msg: str) -> str:
+        if msg.startswith("```json"):
+            msg = msg[7 : len(msg) - 3]
+        return msg
