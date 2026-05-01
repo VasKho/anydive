@@ -22,4 +22,4 @@ class DomainSearchAgent(BaseAgent):
         history = [{"role": "system", "content": FIND_DOMAINS}]
         request.content += " Here is my list list of recommendations: " + str(domains)
         history.append(request.dict())
-        return AgentResponse(self, request, [domains], self.llm.predict(history))
+        return AgentResponse(self, request, [domains], self.llm.predict_stream(history))

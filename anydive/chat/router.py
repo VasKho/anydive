@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import AsyncGenerator
 
 from fastapi import APIRouter, Body
 from fastapi.responses import StreamingResponse
@@ -6,7 +7,6 @@ from sqlmodel import Session, delete, select
 
 from anydive.agents import AgentRouter
 from anydive.database import engine
-from anydive.llm_service import LLMService
 
 from .models import Chat, Message
 
@@ -71,32 +71,26 @@ async def message(id: int, message: Message):
         session.add(chat)
         session.commit()
 
-        def resp_callback(msg):
-            with Session(engine) as session:
-                query = select(Chat).where(Chat.id == id)
-                chat = session.exec(query).first()
-                chat.messages.append({"role": "assistant", "content": msg})
-                session.add(chat)
-                session.commit()
+    router = AgentRouter()
+    stream = save_answer(id, router.run(message).output)
+    return StreamingResponse(
+        stream,
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
-        router = AgentRouter()
-        print(
-            router.run(
-                Message(
-                    content="I'm interested in Renaissance art, but not religious topics. What domains should I explore?"
-                )
-            )
-        )
-        return "OK"
-    # llm = LLMService(
-    #     url="http://localhost:8080/v1/chat/completions",
-    #     model_name="qwen35-2b",
-    # )
-    # return StreamingResponse(
-    #     llm.predict_stream([msg], callback=resp_callback),
-    #     media_type="text/event-stream",
-    #     headers={
-    #         "Cache-Control": "no-cache",
-    #         "X-Accel-Buffering": "no",
-    #     },
-    # )
+
+async def save_answer(id: int, generator: AsyncGenerator) -> AsyncGenerator[str, None]:
+    collected = ""
+    async for tok in generator:
+        collected += tok
+        yield tok
+    with Session(engine) as session:
+        query = select(Chat).where(Chat.id == id)
+        chat = session.exec(query).first()
+        chat.messages.append({"role": "assistant", "content": collected})
+        session.add(chat)
+        session.commit()
