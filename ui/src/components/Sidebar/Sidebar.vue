@@ -71,7 +71,7 @@ onMounted(() => {
 <template>
   <div class="sidebar" :class="{ collapsed: sidebarCollapsed }">
     <div class="sidebar-header">
-      <button class="new-chat-btn" @click="createNewChat">
+      <button class="new-chat-btn" :class="{ collapsed: sidebarCollapsed }" @click="createNewChat">
         <Icon icon="ic:baseline-plus" class="icons" />
         <span v-if="!sidebarCollapsed">New Chat</span>
       </button>
@@ -103,11 +103,11 @@ onMounted(() => {
 
 <style scoped>
 .sidebar {
-  width: 22vw;
-  background: #f7f7f8;
-  border-right: 1px solid #e5e5e5;
   display: flex;
   flex-direction: column;
+  width: 20vw;
+  background: #f7f7f8;
+  border-right: 1px solid #e5e5e5;
   transition: width 0.3s ease;
 }
 
@@ -116,24 +116,30 @@ onMounted(() => {
 }
 
 .sidebar-header {
-  padding: 12px;
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  padding: 1vh;
   border-bottom: 1px solid #e5e5e5;
 }
 
 .new-chat-btn {
-  flex: 1;
   display: flex;
   align-items: center;
   padding: 1vh;
+  width: 77%;
+  cursor: pointer;
+  font-size: 16px;
+  color: #111827;
   background: #ffffff;
   border: 1px solid #d1d5db;
   border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
   transition: all 0.2s;
+}
+
+.new-chat-btn.collapsed {
+  width: unset;
 }
 
 .new-chat-btn:hover {
@@ -159,18 +165,18 @@ onMounted(() => {
 .chat-list {
   flex: 1;
   overflow-y: auto;
-  padding: 8px;
+  padding: 0.5vw;
 }
 
 .chat-item {
   display: flex;
   align-items: center;
-  padding: 8px 12px;
-  margin-bottom: 4px;
+  padding: 0.45vh 1vw;
+  margin-bottom: 0.5vh;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
   color: #374151;
+  transition: all 0.2s;
 }
 
 .chat-item:hover {
@@ -185,19 +191,19 @@ onMounted(() => {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.75vw;
   min-width: 0;
 }
 
 .chat-title {
-  font-size: 14px;
+  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .delete-chat-btn {
-  padding: 4px;
+  padding: 0.25vh;
   background: none;
   border: none;
   cursor: pointer;
