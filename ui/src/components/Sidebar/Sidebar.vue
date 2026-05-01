@@ -2,8 +2,13 @@
 import { ref, onMounted, nextTick } from "vue";
 import { Icon } from "@iconify/vue";
 
-const chats = defineModel("chats");
-const currentChat = defineModel("currentChat");
+export type Chat = {
+  title: string;
+  id: number;
+};
+
+const chats = defineModel<Array<Chat>>("chats");
+const currentChat = defineModel<Chat | null>("currentChat");
 
 const { apiUrl } = defineProps<{ apiUrl: string }>();
 
@@ -13,7 +18,7 @@ const toggleSidebar = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value;
 };
 
-const selectChat = async (chatId) => {
+const selectChat = async (chatId: number) => {
   let resp = await fetch(`${apiUrl}/api/chat/get/${chatId}`, {
     method: "GET",
   });
@@ -41,29 +46,29 @@ const createNewChat = async () => {
     return;
   }
   const newChat = await resp.json();
-  chats.value.push(newChat);
+  chats.value!.push(newChat);
   currentChat.value = newChat;
 };
 
-const deleteChat = async (chatId) => {
+const deleteChat = async (chatId: number) => {
   let resp = await fetch(`${apiUrl}/api/chat/delete/${chatId}`, {
     method: "POST",
   });
   if (!resp.ok) {
     return;
   }
-  const index = chats.value.findIndex((chat) => chat.id === chatId);
+  const index = chats.value!.findIndex((chat) => chat.id === chatId);
   if (index !== -1) {
-    chats.value.splice(index, 1);
+    chats.value!.splice(index, 1);
     if (currentChat.value && currentChat.value.id === chatId) {
-      currentChat.value = chats.value.length > 0 ? chats.value[0] : null;
+      currentChat.value = chats.value!.length > 0 ? chats.value![0] : null;
     }
   }
 };
 
 onMounted(() => {
   getChats().then(() => {
-    if (chats.value.length === 0) {
+    if (chats.value?.length === 0) {
       createNewChat();
     }
   });
