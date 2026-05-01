@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { Icon } from "@iconify/vue";
 import { ref, nextTick } from "vue";
-
 import { VMarkdownView } from "vue3-markdown";
 import "vue3-markdown/dist/vue3-markdown.css";
 
-const currentChat = defineModel("currentChat");
+export type Message = { role: string; content: string };
+
+export type Chat = {
+  title: string;
+  id: number;
+  messages: Array<Message>;
+};
+
+const currentChat = defineModel<Chat>();
 const inputField = defineModel("inputField");
 
 const { apiUrl } = defineProps<{ apiUrl: string }>();
@@ -13,19 +20,15 @@ const { apiUrl } = defineProps<{ apiUrl: string }>();
 const newMessage = ref("");
 const messagesContainer = ref(null);
 
-const setChatTitle = async (userMessage) => {
-  if (currentChat.value.messages.length !== 1) {
-    return;
-  }
+const setChatTitle = async (userMessage: Message) => {
+  if (currentChat.value!.messages.length !== 1) return;
   const newTitle = userMessage.content.substring(0, 30) + (userMessage.content.length > 30 ? "..." : "");
-  let resp = await fetch(`${apiUrl}/api/chat/set_title/${currentChat.value.id}`, {
+  let resp = await fetch(`${apiUrl}/api/chat/set_title/${currentChat.value!.id}`, {
     method: "POST",
     body: newTitle,
   });
-  if (!resp.ok) {
-    return;
-  }
-  currentChat.value.title = newTitle;
+  if (!resp.ok) return;
+  currentChat.value!.title = newTitle;
 };
 
 const sendMessage = async () => {
@@ -35,30 +38,30 @@ const sendMessage = async () => {
     content: newMessage.value.trim(),
   };
   newMessage.value = "";
-  currentChat.value.messages.push(userMessage);
+  currentChat.value!.messages.push(userMessage);
   setChatTitle(userMessage);
 
-  const response = await fetch(`${apiUrl}/api/chat/message/${currentChat.value.id}`, {
+  const resp = await fetch(`${apiUrl}/api/chat/message/${currentChat.value!.id}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(userMessage),
   });
-  if (!response.ok) return;
+  if (!resp.ok) return;
 
-  const reader = response.body.getReader();
+  const reader = resp.body!.getReader();
   const decoder = new TextDecoder();
 
-  currentChat.value.messages.push({ role: "assistant", content: "" });
-  const last = currentChat.value.messages.length - 1;
+  currentChat.value!.messages.push({ role: "assistant", content: "" });
+  const last = currentChat.value!.messages.length - 1;
 
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
 
     const chunk = decoder.decode(value);
-    if (currentChat.value.messages[last].role === "assistant") {
+    if (currentChat.value?.messages[last]?.role === "assistant") {
       currentChat.value.messages[last].content += chunk;
     }
   }
@@ -79,7 +82,7 @@ const sendMessage = async () => {
       </div>
 
       <div v-else class="messages">
-        <div v-for="message in currentChat.messages" :key="message.id" class="message" :class="message.role">
+        <div v-for="message in currentChat.messages" class="message" :class="message.role">
           <VMarkdownView v-if="message.content" class="message-content" mode="light" :content="message.content" />
         </div>
       </div>
