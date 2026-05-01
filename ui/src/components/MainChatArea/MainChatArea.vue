@@ -2,6 +2,9 @@
 import { Icon } from "@iconify/vue";
 import { ref, nextTick } from "vue";
 
+import { VMarkdownView } from "vue3-markdown";
+import "vue3-markdown/dist/vue3-markdown.css";
+
 const currentChat = defineModel("currentChat");
 const inputField = defineModel("inputField");
 
@@ -21,19 +24,6 @@ const setChatTitle = async (userMessage) => {
     return;
   }
   currentChat.value.title = newTitle;
-};
-
-const scrollToBottom = () => {
-  if (messagesContainer.value) {
-    messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight;
-  }
-};
-
-const autoResizeTextarea = () => {
-  if (inputField.value) {
-    inputField.value.style.height = "auto";
-    inputField.value.style.height = inputField.value.scrollHeight + "px";
-  }
 };
 
 const sendMessage = async () => {
@@ -88,17 +78,7 @@ const sendMessage = async () => {
 
       <div v-else class="messages">
         <div v-for="message in currentChat.messages" :key="message.id" class="message" :class="message.role">
-          <div class="message-avatar">
-            <div v-if="message.role === 'user'" class="avatar user-avatar">
-              <Icon icon="mdi:user" width="24" height="24" />
-            </div>
-            <div v-else class="avatar bot-avatar">
-              <Icon icon="garden:bot-sparkle-stroke-12" width="20" height="20" />
-            </div>
-          </div>
-          <div class="message-content">
-            <p v-if="message.content">{{ message.content }}</p>
-          </div>
+          <VMarkdownView v-if="message.content" class="message-content" mode="light" :content="message.content" />
         </div>
       </div>
     </div>
@@ -193,87 +173,13 @@ const sendMessage = async () => {
   justify-content: flex-end;
 }
 
-.message-avatar {
-  flex-shrink: 0;
-}
-
-.avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.user-avatar {
-  background: #3b82f6;
-  color: white;
-}
-
-.bot-avatar {
-  background: #10b981;
-  color: white;
-}
-
-.message-content {
+.message.user .message-content {
   flex: 1;
   max-width: 70%;
-}
-
-.message.user .message-content {
-  background: #3b82f6;
-  color: white;
+  background: #eee;
+  color: #353535;
   padding: 12px 16px;
   border-radius: 12px 12px 0 12px;
-}
-
-.message.assistant .message-content {
-  background: #f3f4f6;
-  color: #111827;
-  padding: 12px 16px;
-  border-radius: 12px 12px 12px 0;
-}
-
-.message-content p {
-  line-height: 1.5;
-  word-wrap: break-word;
-}
-
-/* Typing Indicator */
-.typing-indicator {
-  display: flex;
-  gap: 4px;
-  padding: 4px 0;
-}
-
-.typing-indicator span {
-  width: 8px;
-  height: 8px;
-  background: #9ca3af;
-  border-radius: 50%;
-  animation: typing 1.4s infinite;
-}
-
-.typing-indicator span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typing-indicator span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes typing {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  30% {
-    transform: translateY(-10px);
-    opacity: 1;
-  }
 }
 
 /* Input Area */
@@ -335,27 +241,5 @@ textarea {
 .send-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-/* Scrollbar Styles */
-.messages-container::-webkit-scrollbar,
-.chat-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.messages-container::-webkit-scrollbar-track,
-.chat-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.messages-container::-webkit-scrollbar-thumb,
-.chat-list::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 3px;
-}
-
-.messages-container::-webkit-scrollbar-thumb:hover,
-.chat-list::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
 }
 </style>
