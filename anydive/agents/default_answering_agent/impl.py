@@ -10,8 +10,12 @@ class DefaultAnsweringAgent(BaseAgent):
     def __init__(self, llm: LLMService):
         self.llm = llm
 
-    def run(self, request: Message, params: AgentParams = None) -> AgentResponse:
+    def run(self, context: list[Message], params: AgentParams = None) -> AgentResponse:
         logger.info(f"Running {self.__class__.__name__}")
         history = [{"role": "system", "content": DEFAULT_RESPONSE}]
-        history.append(request.dict())
-        return AgentResponse(self, request, [], self.llm.predict_stream(history))
+        history.append(context[-1].dict())
+        return AgentResponse(
+            agent=self.__class__.__name__,
+            input=context[-1].content,
+            output=self.llm.predict_stream(history),
+        )

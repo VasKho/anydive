@@ -18,7 +18,7 @@ class DomainSearchAgent(BaseAgent):
         self.facets_query = PREFIXES + GET_FACET_OF
         self.parts_query = PREFIXES + GET_PART_OF
 
-    def run(self, request: Message, params: AgentParams) -> AgentResponse:
+    def run(self, context: list[Message], params: AgentParams) -> AgentResponse:
         logger.info(f"Running {self.__class__.__name__}")
         entities = params.intent.entities
         concepts = [self.find_domain(concept) for concept in entities]
@@ -29,9 +29,14 @@ class DomainSearchAgent(BaseAgent):
             domains += c["facets"] + c["parts"] + classes + instances
         history = [{"role": "system", "content": FIND_DOMAINS}]
         logger.debug(f"Available domains: {domains}")
-        request.content += "\n" + str(domains)
-        history.append(request.dict())
-        return AgentResponse(self, request, [domains], self.llm.predict_stream(history))
+        context[-1].content += "\n" + str(domains)
+        history.append(context[-1].dict())
+        return AgentResponse(
+            agent=self.__class__.__name__,
+            input=context[-1].content,
+            artifacts=str(domains),
+            output=self.llm.predict_stream(history),
+        )
 
     def get_siblings(self, subject: str, rel: str) -> list[dict[str, str]]:
         self.sparql.setQuery(

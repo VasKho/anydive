@@ -3,13 +3,12 @@ import json
 from pydantic import ValidationError
 from SPARQLWrapper import JSON, SPARQLWrapper
 
-from anydive.agents.base_agent import AgentParams, AgentResponse, BaseAgent
+from anydive.agents.base_agent import AgentParams, AgentResponse, BaseAgent, Intent
 from anydive.chat import Message
 from anydive.config import RERANKER_MODEL_NAME, RERANKER_URL, logger
 from anydive.kb import wikidata as wd
 from anydive.llm_service import LLMService
 
-from .models import Intent
 from .prompts import NER_INTENT_EXTRACT
 from .queries import GET_DESCRIPTION
 
@@ -24,15 +23,17 @@ class IntentExtractionAgent(BaseAgent):
         self.sparql = SPARQLWrapper("http://query.wikidata.org/sparql")
         self.sparql.setReturnFormat(JSON)
 
-    def run(self, request: Message, params: AgentParams = None) -> AgentResponse:
+    def run(self, context: list[Message], params: AgentParams = None) -> AgentResponse:
         logger.info(f"Running {self.__class__.__name__}")
         history = [{"role": "system", "content": NER_INTENT_EXTRACT}]
-        history.append(request.dict())
+        history.append(context[-1].dict())
         intent = self.llm.predict(history)
         intent = self.validate_intent(intent)
-        intent.entities = self._rerank_entities(request, intent.entities)
+        intent.entities = self._rerank_entities(context[-1], intent.entities)
         logger.info(f"User intent: {intent.intent}")
-        return AgentResponse(self, request, [], intent)
+        return AgentResponse(
+            agent=self.__class__.__name__, input=context[-1].content, output=intent
+        )
 
     def _rerank_entities(self, request: Message, entities: list[str]) -> list[str]:
         if len(entities) == 0:
