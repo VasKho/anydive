@@ -1,6 +1,7 @@
 import json
 
 from pydantic import ValidationError
+from SPARQLWrapper import JSON, SPARQLWrapper
 
 from anydive.agents.base_agent import AgentParams, AgentResponse, BaseAgent
 from anydive.chat import Message
@@ -10,16 +11,18 @@ from anydive.llm_service import LLMService
 
 from .models import Intent
 from .prompts import NER_INTENT_EXTRACT
+from .queries import GET_DESCRIPTION
 
 
 class IntentExtractionAgent(BaseAgent):
     def __init__(self, llm: LLMService):
-        self.qm = wd.QueryManager(user_lang="en")
         self.llm = llm
         self.reranker = LLMService(
             url=f"{RERANKER_URL}/v1/rerank", model_name=RERANKER_MODEL_NAME
         )
         self.retry_num = 3
+        self.sparql = SPARQLWrapper("http://query.wikidata.org/sparql")
+        self.sparql.setReturnFormat(JSON)
 
     def run(self, request: Message, params: AgentParams = None) -> AgentResponse:
         history = [{"role": "system", "content": NER_INTENT_EXTRACT}]
@@ -35,7 +38,7 @@ class IntentExtractionAgent(BaseAgent):
         reranked = []
         for entity in entities:
             variants = wd.LookupHandler.lookup(entity, 50)[:5]
-            docs = [self.qm.get_description(item["res"]) for item in variants]
+            docs = [self.get_description(item["res"]) for item in variants]
             best_fit_ind = self.reranker.rerank(request.content, docs)[0]["index"]
             reranked.append(variants[best_fit_ind]["res"])
         return reranked
@@ -54,3 +57,11 @@ class IntentExtractionAgent(BaseAgent):
                 ]
                 resp = self.llm.predict(history)
         return Intent(intent="unknown", entities=[], modifiers=[])
+
+    def get_description(self, subject: str) -> str:
+        self.sparql.setQuery(GET_DESCRIPTION.format(concept=subject, user_lang="en"))
+        ret = self.sparql.queryAndConvert()
+        res = ret["results"]["bindings"][0]
+        label = res["slabel"]["value"] if "slabel" in res else ""
+        descr = res["descr"]["value"] if "descr" in res else ""
+        return f"{label} {descr}"
