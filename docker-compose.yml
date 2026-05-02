@@ -1,22 +1,10 @@
 services:
-  server:
-    image: ollama/ollama
-    container_name: ollama_server
-    command: [ "serve" ]
+  ui:
+    image: anydive-ui:latest
+    container_name: ui
+    build:
+      context: ./ui
+      args:
+        - "ANYDIVE_API_URL=${ANYDIVE_API_URL:-http://localhost:8001}"
     ports:
-      - "11434:11434"
-    volumes:
-      - ./ollama-data:/root/.ollama
-    healthcheck:
-      test: "bash -c 'cat < /dev/null > /dev/tcp/localhost/11434'"
-      interval: 1s
-      start_period: 3s
-      retries: 5
-    networks:
-      - model-net
-
-networks:
-  model-net: {}
-
-volumes:
-  ollama: {}
+      - "5173:8080"
