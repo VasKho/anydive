@@ -1,3 +1,3 @@
-from .models import Intent
+from .impl import IntentExtractionAgent
 
-__all__ = ["Intent"]
+__all__ = ["IntentExtractionAgent"]
