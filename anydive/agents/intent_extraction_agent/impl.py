@@ -5,7 +5,7 @@ from SPARQLWrapper import JSON, SPARQLWrapper
 
 from anydive.agents.base_agent import AgentParams, AgentResponse, BaseAgent
 from anydive.chat import Message
-from anydive.config import RERANKER_MODEL_NAME, RERANKER_URL
+from anydive.config import RERANKER_MODEL_NAME, RERANKER_URL, logger
 from anydive.kb import wikidata as wd
 from anydive.llm_service import LLMService
 
@@ -25,11 +25,13 @@ class IntentExtractionAgent(BaseAgent):
         self.sparql.setReturnFormat(JSON)
 
     def run(self, request: Message, params: AgentParams = None) -> AgentResponse:
+        logger.info(f"Running {self.__class__.__name__}")
         history = [{"role": "system", "content": NER_INTENT_EXTRACT}]
         history.append(request.dict())
         intent = self.llm.predict(history)
         intent = self.validate_intent(intent)
         intent.entities = self._rerank_entities(request, intent.entities)
+        logger.info(f"User intent: {intent.intent}")
         return AgentResponse(self, request, [], intent)
 
     def _rerank_entities(self, request: Message, entities: list[str]) -> list[str]:

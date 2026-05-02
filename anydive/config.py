@@ -1,3 +1,4 @@
+import logging
 import os
 
 import dotenv
@@ -17,3 +18,10 @@ LLM_MODEL_NAME = os.getenv("LLM_MODEL_NAME", "qwen35-2b")
 
 RERANKER_URL = os.getenv("RERANKER_URL", "http://localhost:8888")
 RERANKER_MODEL_NAME = os.getenv("RERANKER_MODEL_NAME", "bge-reranker")
+
+
+logging.basicConfig(
+    level=getattr(logging, os.getenv("LOG_LEVEL", "INFO").upper(), logging.INFO),
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
