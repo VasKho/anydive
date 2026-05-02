@@ -3,22 +3,24 @@ import { Icon } from "@iconify/vue";
 import { ref, nextTick } from "vue";
 import { VMarkdownView } from "vue3-markdown";
 import "vue3-markdown/dist/vue3-markdown.css";
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
 
-export type Message = { role: string; content: string };
+type Message = { role: string; content: string };
 
-export type Chat = {
+type Chat = {
   title: string;
   id: number;
   messages: Array<Message>;
 };
 
-const currentChat = defineModel<Chat>();
-const inputField = defineModel("inputField");
+const currentChat = defineModel<Chat | null>();
 
 const { apiUrl } = defineProps<{ apiUrl: string }>();
 
 const newMessage = ref("");
 const messagesContainer = ref(null);
+const inputField = ref(null);
 
 const setChatTitle = async (userMessage: Message) => {
   if (currentChat.value!.messages.length !== 1) return;
@@ -27,7 +29,12 @@ const setChatTitle = async (userMessage: Message) => {
     method: "POST",
     body: newTitle,
   });
-  if (!resp.ok) return;
+  if (!resp.ok) {
+    toast.error("Failed to set chat title", {
+      position: toast.POSITION.BOTTOM_RIGHT,
+    });
+    return;
+  }
   currentChat.value!.title = newTitle;
 };
 
@@ -48,7 +55,12 @@ const sendMessage = async () => {
     },
     body: JSON.stringify(userMessage),
   });
-  if (!resp.ok) return;
+  if (!resp.ok) {
+    toast.error("Something went wrong. Unable to get response", {
+      position: toast.POSITION.BOTTOM_RIGHT,
+    });
+    return;
+  }
 
   const reader = resp.body!.getReader();
   const decoder = new TextDecoder();
