@@ -1,4 +1,12 @@
 services:
+  back:
+    image: anydive-back:latest
+    container_name: back
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"
+
   ui:
     image: anydive-ui:latest
     container_name: ui

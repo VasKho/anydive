@@ -13,7 +13,7 @@
       };
 
     in {
-      devShells.${system}.default = pkgs.mkShell rec {
+      devShells.${system}.default = pkgs.mkShell {
         packages = [
           pkgs.python313
           pkgs.python313Packages.python-lsp-server

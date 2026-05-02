@@ -1,0 +1,11 @@
+.models
+.venv
+ui
+.gitignore
+.dockerignore
+docker-compose.yml
+Dockerfile
+flake.lock
+flake.nix
+*.db
+README.md
