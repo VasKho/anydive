@@ -20,6 +20,6 @@ class DomainSearchAgent(BaseAgent):
             instances = [list(inst.keys())[0] for inst in c["instances"]]
             domains += c["facets"] + c["parts"] + classes + instances
         history = [{"role": "system", "content": FIND_DOMAINS}]
-        request.content += " Here is my list list of recommendations: " + str(domains)
+        request.content += "\n" + str(domains)
         history.append(request.dict())
         return AgentResponse(self, request, [domains], self.llm.predict_stream(history))
