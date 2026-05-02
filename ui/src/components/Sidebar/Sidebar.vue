@@ -18,63 +18,68 @@ const toggleSidebar = () => {
 };
 
 const selectChat = async (chatId: number) => {
-  let resp = await fetch(`${apiUrl}/api/chat/get/${chatId}`, {
-    method: "GET",
-  });
-  if (!resp.ok) {
-    toast.error("Unable to get chat information", {
+  try {
+    let resp = await fetch(`${apiUrl}/api/chat/get/${chatId}`, {
+      method: "GET",
+    });
+    if (!resp.ok) throw new Error("Unable to get chat information");
+    const res = await resp.json();
+    currentChat.value = res;
+  } catch (error: any) {
+    toast.error(error.message, {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
-    return;
   }
-  const res = await resp.json();
-  currentChat.value = res;
 };
 
 const getChats = async () => {
-  let resp = await fetch(`${apiUrl}/api/chat/get/`, {
-    method: "GET",
-  });
-  if (!resp.ok) {
-    toast.error("Unable to get chat information", {
+  try {
+    let resp = await fetch(`${apiUrl}/api/chat/get/`, {
+      method: "GET",
+    });
+    if (!resp.ok) throw new Error("Unable to get chat information");
+    chats.value = await resp.json();
+  } catch (error: any) {
+    toast.error(error.message, {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
-    return;
+    throw error;
   }
-  chats.value = await resp.json();
 };
 
 const createNewChat = async () => {
-  let resp = await fetch(`${apiUrl}/api/chat/create`, {
-    method: "POST",
-  });
-  if (!resp.ok) {
-    toast.error("Unable to create new chat", {
+  try {
+    let resp = await fetch(`${apiUrl}/api/chat/create`, {
+      method: "POST",
+    });
+    if (!resp.ok) throw new Error("Unable to create new chat");
+    const newChat = await resp.json();
+    chats.value!.push(newChat);
+    currentChat.value = newChat;
+  } catch (error: any) {
+    toast.error(error.message, {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
-    return;
   }
-  const newChat = await resp.json();
-  chats.value!.push(newChat);
-  currentChat.value = newChat;
 };
 
 const deleteChat = async (chatId: number) => {
-  let resp = await fetch(`${apiUrl}/api/chat/delete/${chatId}`, {
-    method: "POST",
-  });
-  if (!resp.ok) {
-    toast.error("Chat deletion failed", {
+  try {
+    let resp = await fetch(`${apiUrl}/api/chat/delete/${chatId}`, {
+      method: "POST",
+    });
+    if (!resp.ok) throw new Error("Chat deletion failed");
+    const index = chats.value!.findIndex((chat) => chat.id === chatId);
+    if (index !== -1) {
+      chats.value!.splice(index, 1);
+      if (currentChat.value && currentChat.value.id === chatId) {
+        currentChat.value = chats.value!.length > 0 ? chats.value![0] : null;
+      }
+    }
+  } catch (error: any) {
+    toast.error(error.message, {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
-    return;
-  }
-  const index = chats.value!.findIndex((chat) => chat.id === chatId);
-  if (index !== -1) {
-    chats.value!.splice(index, 1);
-    if (currentChat.value && currentChat.value.id === chatId) {
-      currentChat.value = chats.value!.length > 0 ? chats.value![0] : null;
-    }
   }
 };
 

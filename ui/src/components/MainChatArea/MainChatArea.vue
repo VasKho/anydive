@@ -24,17 +24,18 @@ const messagesContainer = ref(null);
 const setChatTitle = async (userMessage: Message) => {
   if (currentChat.value!.messages.length !== 1) return;
   const newTitle = userMessage.content.substring(0, 30) + (userMessage.content.length > 30 ? "..." : "");
-  let resp = await fetch(`${apiUrl}/api/chat/set_title/${currentChat.value!.id}`, {
-    method: "POST",
-    body: newTitle,
-  });
-  if (!resp.ok) {
-    toast.error("Failed to set chat title", {
+  try {
+    let resp = await fetch(`${apiUrl}/api/chat/set_title/${currentChat.value!.id}`, {
+      method: "POST",
+      body: newTitle,
+    });
+    if (!resp.ok) throw new Error("Failed to set chat title");
+    currentChat.value!.title = newTitle;
+  } catch (error: any) {
+    toast.error(error.message, {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
-    return;
   }
-  currentChat.value!.title = newTitle;
 };
 
 const sendMessage = async (event: Event) => {
@@ -47,20 +48,24 @@ const sendMessage = async (event: Event) => {
   currentChat.value!.messages.push(userMessage);
   setChatTitle(userMessage);
 
-  const resp = await fetch(`${apiUrl}/api/chat/message/${currentChat.value!.id}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(userMessage),
-  });
-  if (!resp.ok) {
-    toast.error("Something went wrong. Unable to get response", {
+  try {
+    const resp = await fetch(`${apiUrl}/api/chat/message/${currentChat.value!.id}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(userMessage),
+    });
+    if (!resp.ok) throw new Error("Something went wrong. Unable to get response");
+    getResponseStream(resp);
+  } catch (error: any) {
+    toast.error(error.message, {
       position: toast.POSITION.BOTTOM_RIGHT,
     });
-    return;
   }
+};
 
+const getResponseStream = async (resp: Response) => {
   const reader = resp.body!.getReader();
   const decoder = new TextDecoder();
 
