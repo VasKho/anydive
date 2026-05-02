@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Icon } from "@iconify/vue";
-import { ref, nextTick } from "vue";
+import { ref } from "vue";
 import { VMarkdownView } from "vue3-markdown";
 import "vue3-markdown/dist/vue3-markdown.css";
 import { toast } from "vue3-toastify";
 import "vue3-toastify/dist/index.css";
+import { InputArea } from "@/components/InputArea";
 
 type Message = { role: string; content: string };
 
@@ -18,9 +19,7 @@ const currentChat = defineModel<Chat | null>();
 
 const { apiUrl } = defineProps<{ apiUrl: string }>();
 
-const newMessage = ref("");
 const messagesContainer = ref(null);
-const inputField = ref(null);
 
 const setChatTitle = async (userMessage: Message) => {
   if (currentChat.value!.messages.length !== 1) return;
@@ -38,13 +37,13 @@ const setChatTitle = async (userMessage: Message) => {
   currentChat.value!.title = newTitle;
 };
 
-const sendMessage = async () => {
-  if (!newMessage.value.trim() || !currentChat.value) return;
+const sendMessage = async (event: Event) => {
+  const target = event.target as HTMLTextAreaElement;
   const userMessage = {
     role: "user",
-    content: newMessage.value.trim(),
+    content: target.value.trim(),
   };
-  newMessage.value = "";
+  target.value = "";
   currentChat.value!.messages.push(userMessage);
   setChatTitle(userMessage);
 
@@ -100,21 +99,7 @@ const sendMessage = async () => {
       </div>
     </div>
 
-    <div class="input-container" v-if="currentChat">
-      <div class="input-wrapper">
-        <textarea
-          v-model="newMessage"
-          @keydown.enter.exact.prevent="sendMessage"
-          @keydown.enter.shift.exact="newMessage += '\n'"
-          placeholder="Send a message..."
-          rows="8"
-          ref="inputField"
-        ></textarea>
-        <button class="send-btn" @click="sendMessage" :disabled="!newMessage.trim()">
-          <Icon icon="cil:send" width="20" height="20" />
-        </button>
-      </div>
-    </div>
+    <InputArea v-if="currentChat" :onSend="sendMessage" />
   </div>
 </template>
 
@@ -197,61 +182,5 @@ const sendMessage = async () => {
   color: #353535;
   padding: 12px 16px;
   border-radius: 12px 12px 0 12px;
-}
-
-/* Input Area */
-.input-container {
-  padding-bottom: 2vh;
-  background: #ffffff;
-}
-
-.input-wrapper {
-  max-width: 80%;
-  margin: 0 auto;
-  display: flex;
-  gap: 8px;
-  background: #f3f4f6;
-  border-radius: 2vh;
-  padding: 8px 16px;
-  border: 1px solid #e5e5e5;
-  transition: border-color 0.2s;
-  box-shadow: 0 0px 3px 0 rgba(0, 0, 0, 0.2);
-}
-
-textarea {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  resize: none;
-  font-size: 18px;
-  line-height: 1.5;
-  max-height: 10vh;
-  padding: 4px 0;
-  font-family: inherit;
-}
-
-.send-btn {
-  padding: 8px;
-  background: #3b82f6;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  align-self: flex-end;
-}
-
-.send-btn:hover:not(:disabled) {
-  background: #2563eb;
-  transform: scale(1.05);
-}
-
-.send-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 </style>

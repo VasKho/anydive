@@ -6,6 +6,9 @@ import vueDevTools from "vite-plugin-vue-devtools";
 import path from "path";
 
 export default defineConfig({
+  build: {
+    chunkSizeWarningLimit: 1000,
+  },
   plugins: [vue(), vueDevTools()],
   resolve: {
     alias: {
