@@ -2,6 +2,7 @@ from SPARQLWrapper import JSON, SPARQLWrapper
 
 from anydive.agents.base_agent import AgentParams, AgentResponse, BaseAgent
 from anydive.chat import Message
+from anydive.config import logger
 from anydive.llm_service import LLMService
 
 from .prompts import FIND_DOMAINS
@@ -18,6 +19,7 @@ class DomainSearchAgent(BaseAgent):
         self.parts_query = PREFIXES + GET_PART_OF
 
     def run(self, request: Message, params: AgentParams) -> AgentResponse:
+        logger.info(f"Running {self.__class__.__name__}")
         entities = params.intent.entities
         concepts = [self.find_domain(concept) for concept in entities]
         domains = []
@@ -26,6 +28,7 @@ class DomainSearchAgent(BaseAgent):
             instances = [list(inst.keys())[0] for inst in c["instances"]]
             domains += c["facets"] + c["parts"] + classes + instances
         history = [{"role": "system", "content": FIND_DOMAINS}]
+        logger.debug(f"Available domains: {domains}")
         request.content += "\n" + str(domains)
         history.append(request.dict())
         return AgentResponse(self, request, [domains], self.llm.predict_stream(history))
