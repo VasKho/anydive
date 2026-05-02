@@ -1,4 +1,5 @@
 from anydive.agents.base_agent import AgentParams, AgentResponse
+from anydive.agents.default_answering_agent.impl import DefaultAnsweringAgent
 from anydive.agents.domain_search_agent.impl import DomainSearchAgent
 from anydive.agents.intent_extraction_agent.impl import IntentExtractionAgent
 from anydive.agents.response_refinement_agent.impl import ResponseRefinementAgent
@@ -11,6 +12,7 @@ class AgentRouter:
     _AGENTS = {
         "find_domains": DomainSearchAgent,
         "refine": ResponseRefinementAgent,
+        "unknown": DefaultAnsweringAgent,
     }
 
     def __init__(self):
