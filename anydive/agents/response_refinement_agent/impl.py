@@ -3,6 +3,8 @@ from anydive.chat import Message
 from anydive.config import logger
 from anydive.llm_service import LLMService
 
+from .prompts import REFINEMENT_PROMPT
+
 
 class ResponseRefinementAgent(BaseAgent):
     def __init__(self, llm: LLMService):
@@ -10,9 +12,14 @@ class ResponseRefinementAgent(BaseAgent):
 
     def run(self, context: list[Message], params: AgentParams) -> AgentResponse:
         logger.info(f"Running {self.__class__.__name__}")
-        logger.info(params.prev)
+        context[-1].content = f"""
+        {REFINEMENT_PROMPT}
+        {context[-1].content}
+        **Candidate list:** {params.prev.artifacts}
+        """
+        history = [msg.dict() for msg in context]
         return AgentResponse(
             agent=self.__class__.__name__,
             input=context[-1].content,
-            output="",
+            output=self.llm.predict_stream(history),
         )

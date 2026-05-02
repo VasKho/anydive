@@ -1,3 +1,4 @@
+import json
 import time
 from hashlib import sha1
 from typing import AsyncGenerator
@@ -69,7 +70,10 @@ async def message(id: str, message: Message):
         router = AgentRouter()
         prev_artifact = AgentResponse()
         if chat.artifacts:
-            prev_artifact = AgentResponse.model_validate_json(chat.artifacts)
+            tmp = json.loads(chat.artifacts)
+            prev_artifact = AgentResponse(
+                agent=tmp["agent"], artifacts=str(tmp["artifacts"])
+            )
         context = [Message(**msg) for msg in chat.messages[-3:]]
         result = router.run(context, prev_artifact)
         result_json = result.model_dump_json(exclude={"input", "output"})

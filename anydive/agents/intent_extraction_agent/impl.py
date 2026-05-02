@@ -37,7 +37,7 @@ class IntentExtractionAgent(BaseAgent):
 
     def _rerank_entities(self, request: Message, entities: list[str]) -> list[str]:
         if len(entities) == 0:
-            return
+            return []
         reranked = []
         for entity in entities:
             variants = wd.LookupHandler.lookup(entity, 50)[:5]
