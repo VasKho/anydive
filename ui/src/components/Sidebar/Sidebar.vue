@@ -1,67 +1,86 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from "vue";
 import { Icon } from "@iconify/vue";
+import { toast } from "vue3-toastify";
+import "vue3-toastify/dist/index.css";
 
-const chats = defineModel("chats");
-const currentChat = defineModel("currentChat");
+type Chat = { title: string; id: number; messages: Array<string>; createdAt: string };
+
+const currentChat = defineModel<Chat | null>();
+
+const { apiUrl } = defineProps<{ apiUrl: string }>();
 
 const sidebarCollapsed = ref(false);
+const chats = ref<Array<Chat>>([]);
 
 const toggleSidebar = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value;
 };
 
-const selectChat = async (chatId) => {
-  let resp = await fetch(`http://localhost:8000/api/chat/get/${chatId}`, {
+const selectChat = async (chatId: number) => {
+  let resp = await fetch(`${apiUrl}/api/chat/get/${chatId}`, {
     method: "GET",
   });
   if (!resp.ok) {
+    toast.error("Unable to get chat information", {
+      position: toast.POSITION.BOTTOM_RIGHT,
+    });
     return;
   }
-  currentChat.value = await resp.json();
+  const res = await resp.json();
+  currentChat.value = res;
 };
 
 const getChats = async () => {
-  let resp = await fetch("http://localhost:8000/api/chat/get/", {
+  let resp = await fetch(`${apiUrl}/api/chat/get/`, {
     method: "GET",
   });
   if (!resp.ok) {
+    toast.error("Unable to get chat information", {
+      position: toast.POSITION.BOTTOM_RIGHT,
+    });
     return;
   }
   chats.value = await resp.json();
 };
 
 const createNewChat = async () => {
-  let resp = await fetch("http://localhost:8000/api/chat/create", {
+  let resp = await fetch(`${apiUrl}/api/chat/create`, {
     method: "POST",
   });
   if (!resp.ok) {
+    toast.error("Unable to create new chat", {
+      position: toast.POSITION.BOTTOM_RIGHT,
+    });
     return;
   }
   const newChat = await resp.json();
-  chats.value.push(newChat);
+  chats.value!.push(newChat);
   currentChat.value = newChat;
 };
 
-const deleteChat = async (chatId) => {
-  let resp = await fetch(`http://localhost:8000/api/chat/delete/${chatId}`, {
+const deleteChat = async (chatId: number) => {
+  let resp = await fetch(`${apiUrl}/api/chat/delete/${chatId}`, {
     method: "POST",
   });
   if (!resp.ok) {
+    toast.error("Chat deletion failed", {
+      position: toast.POSITION.BOTTOM_RIGHT,
+    });
     return;
   }
-  const index = chats.value.findIndex((chat) => chat.id === chatId);
+  const index = chats.value!.findIndex((chat) => chat.id === chatId);
   if (index !== -1) {
-    chats.value.splice(index, 1);
+    chats.value!.splice(index, 1);
     if (currentChat.value && currentChat.value.id === chatId) {
-      currentChat.value = chats.value.length > 0 ? chats.value[0] : null;
+      currentChat.value = chats.value!.length > 0 ? chats.value![0] : null;
     }
   }
 };
 
 onMounted(() => {
   getChats().then(() => {
-    if (chats.value.length === 0) {
+    if (chats.value?.length === 0) {
       createNewChat();
     }
   });
@@ -71,7 +90,7 @@ onMounted(() => {
 <template>
   <div class="sidebar" :class="{ collapsed: sidebarCollapsed }">
     <div class="sidebar-header">
-      <button class="new-chat-btn" @click="createNewChat">
+      <button class="new-chat-btn" :class="{ collapsed: sidebarCollapsed }" @click="createNewChat">
         <Icon icon="ic:baseline-plus" class="icons" />
         <span v-if="!sidebarCollapsed">New Chat</span>
       </button>
@@ -103,11 +122,11 @@ onMounted(() => {
 
 <style scoped>
 .sidebar {
-  width: 22vw;
-  background: #f7f7f8;
-  border-right: 1px solid #e5e5e5;
   display: flex;
   flex-direction: column;
+  width: 20vw;
+  background: #f7f7f8;
+  border-right: 1px solid #e5e5e5;
   transition: width 0.3s ease;
 }
 
@@ -116,24 +135,30 @@ onMounted(() => {
 }
 
 .sidebar-header {
-  padding: 12px;
   display: flex;
-  gap: 8px;
+  justify-content: space-between;
+  padding: 1vh;
   border-bottom: 1px solid #e5e5e5;
 }
 
 .new-chat-btn {
-  flex: 1;
   display: flex;
   align-items: center;
   padding: 1vh;
+  width: 77%;
+  cursor: pointer;
+  font-size: 16px;
+  color: #111827;
   background: #ffffff;
   border: 1px solid #d1d5db;
   border-radius: 8px;
-  cursor: pointer;
-  font-size: 14px;
-  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
   transition: all 0.2s;
+}
+
+.new-chat-btn.collapsed {
+  width: unset;
 }
 
 .new-chat-btn:hover {
@@ -159,18 +184,18 @@ onMounted(() => {
 .chat-list {
   flex: 1;
   overflow-y: auto;
-  padding: 8px;
+  padding: 0.5vw;
 }
 
 .chat-item {
   display: flex;
   align-items: center;
-  padding: 8px 12px;
-  margin-bottom: 4px;
+  padding: 0.45vh 1vw;
+  margin-bottom: 0.5vh;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
   color: #374151;
+  transition: all 0.2s;
 }
 
 .chat-item:hover {
@@ -185,19 +210,19 @@ onMounted(() => {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.75vw;
   min-width: 0;
 }
 
 .chat-title {
-  font-size: 14px;
+  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .delete-chat-btn {
-  padding: 4px;
+  padding: 0.25vh;
   background: none;
   border: none;
   cursor: pointer;

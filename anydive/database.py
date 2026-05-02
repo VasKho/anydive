@@ -8,6 +8,6 @@ engine = create_engine(
     url="sqlite:///{}".format(
         os.getenv("DB_PATH", "anydive.db"),
     ),
-    echo=True,
+    echo=False,
     future=True,
 )

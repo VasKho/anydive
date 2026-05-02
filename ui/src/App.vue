@@ -3,15 +3,15 @@ import { ref, computed, onMounted } from "vue";
 import { Sidebar } from "@/components/Sidebar";
 import { MainChatArea } from "@/components/MainChatArea";
 
-const chats = ref([]);
 const currentChat = ref(null);
-const inputField = ref(null);
+
+const ANYDIVE_API_URL = import.meta.env.ANYDIVE_API_URL ?? "http://localhost:8001";
 </script>
 
 <template>
   <div class="chat-app">
-    <Sidebar v-model:chats="chats" v-model:currentChat="currentChat" />
-    <MainChatArea v-model:currentChat="currentChat" v-model:inputFiled="inputField" />
+    <Sidebar v-model="currentChat" :api-url="ANYDIVE_API_URL" />
+    <MainChatArea v-model="currentChat" :api-url="ANYDIVE_API_URL" />
   </div>
 </template>
 

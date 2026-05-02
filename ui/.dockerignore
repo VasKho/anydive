@@ -1,0 +1,10 @@
+.env
+node_modules
+.DS_Store
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+dist
+out
+build

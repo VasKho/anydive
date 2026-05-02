@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import requests as rq
@@ -7,28 +8,63 @@ class LLMService:
     def __init__(self, **kwargs):
         self.url = kwargs["url"]
         self.default_request_params = {
-          "model": kwargs["model_name"],
-          "temperature": 0.6,
+            "model": kwargs["model_name"],
+            "temperature": 0.6,
         }
 
-    def predict(self, message, model_params: dict[str, str] = {}, stream: bool = False):
+    def predict(self, message, model_params: dict[str, str] = {}, think: bool = False):
         resp = rq.post(
             self.url,
             json={
                 **self.default_request_params,
                 **model_params,
-                "chat_template_kwargs": { "enable_thinking": False },
+                "chat_template_kwargs": {"enable_thinking": think},
                 "messages": message,
-                "stream": stream,
             },
-            stream = stream,
         )
 
-        resp_json = resp.json()["choices"][0]["message"]["content"]
-        try:
-            return json.loads(resp_json)
-        except ValueError:
-            return resp_json
+        return resp.json()["choices"][0]["message"]["content"]
 
-    def predict_thinking(self, message, model_params: dict[str, str] = {}, stream: bool = False):
-        pass
+    async def predict_stream(
+        self,
+        message,
+        model_params: dict[str, str] = {},
+        think: bool = False,
+    ):
+        resp = rq.post(
+            self.url,
+            json={
+                **self.default_request_params,
+                **model_params,
+                "chat_template_kwargs": {"enable_thinking": think},
+                "messages": message,
+                "stream": True,
+            },
+            stream=True,
+        )
+
+        for tok in resp.iter_lines():
+            if tok:
+                tok = tok.decode("utf-8")[6:]
+                if tok == "[DONE]":
+                    break
+                delta = json.loads(tok)["choices"][0]["delta"]
+                if delta and "content" in delta and delta["content"]:
+                    yield delta["content"]
+                    await asyncio.sleep(0.01)
+
+    def rerank(self, query: str, documents: list[str]) -> dict[str, any]:
+        resp = rq.post(
+            self.url,
+            json={
+                **self.default_request_params,
+                "query": query,
+                "documents": documents,
+            },
+        )
+        return resp.json()["results"]
+
+    def clean_json(self, msg: str) -> str:
+        if msg.startswith("```json"):
+            msg = msg[7 : len(msg) - 3]
+        return msg

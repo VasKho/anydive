@@ -14,3 +14,6 @@ else:
 
 LLM_SERVICE_URL = os.getenv("LLM_SERVICE_URL", "http://localhost:8000")
 LLM_MODEL_NAME = os.getenv("LLM_MODEL_NAME", "qwen35-2b")
+
+RERANKER_URL = os.getenv("RERANKER_URL", "http://localhost:8888")
+RERANKER_MODEL_NAME = os.getenv("RERANKER_MODEL_NAME", "bge-reranker")
