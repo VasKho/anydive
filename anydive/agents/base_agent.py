@@ -15,7 +15,7 @@ class Intent(BaseModel):
 class AgentResponse(BaseModel):
     agent: str = ""
     input: str = ""
-    artifacts: str = []
+    artifacts: str = ""
     output: Any = ""
 
 

@@ -118,7 +118,6 @@ const getResponseStream = async (resp: Response) => {
 
 .chat-header {
   padding: 2.25vh 1.5vw;
-  border-bottom: 1px solid #e5e5e5;
 }
 
 .chat-header h2 {
@@ -150,7 +149,7 @@ const getResponseStream = async (resp: Response) => {
 }
 
 .welcome-screen p {
-  font-size: 16px;
+  font-size: 20px;
 }
 
 .messages {

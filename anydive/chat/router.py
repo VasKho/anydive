@@ -61,7 +61,6 @@ def set_title(id: str, title: str = Body()):
 
 @chat_router.post("/api/chat/message/{id}")
 async def message(id: str, message: Message):
-    print(message)
     with Session(engine) as session:
         query = select(Chat).where(Chat.id == id)
         chat = session.exec(query).first()

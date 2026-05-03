@@ -95,13 +95,12 @@ onMounted(() => {
 <template>
   <div class="sidebar" :class="{ collapsed: sidebarCollapsed }">
     <div class="sidebar-header">
-      <button class="new-chat-btn" :class="{ collapsed: sidebarCollapsed }" @click="createNewChat">
+      <button v-if="!sidebarCollapsed" class="new-chat-btn" @click="createNewChat">
         <Icon icon="ic:baseline-plus" class="icons" />
-        <span v-if="!sidebarCollapsed">New Chat</span>
+        <span>New Chat</span>
       </button>
       <button class="toggle-sidebar" @click="toggleSidebar">
-        <Icon icon="material-symbols:chevron-left" class="icons" v-if="!sidebarCollapsed" />
-        <Icon icon="material-symbols:chevron-right" class="icons" v-if="sidebarCollapsed" />
+        <Icon icon="mynaui:sidebar" class="icons" />
       </button>
     </div>
 
@@ -136,14 +135,15 @@ onMounted(() => {
 }
 
 .sidebar.collapsed {
-  width: 9.5vw;
+  width: 4vw;
+  background: none;
+  border-right: none;
 }
 
 .sidebar-header {
   display: flex;
   justify-content: space-between;
   padding: 1vh;
-  border-bottom: 1px solid #e5e5e5;
 }
 
 .new-chat-btn {
@@ -162,10 +162,6 @@ onMounted(() => {
   transition: all 0.2s;
 }
 
-.new-chat-btn.collapsed {
-  width: unset;
-}
-
 .new-chat-btn:hover {
   background: #f3f4f6;
 }
@@ -173,8 +169,8 @@ onMounted(() => {
 .toggle-sidebar {
   padding: 1vh;
   background: none;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  border: none;
+  border-radius: 100%;
   cursor: pointer;
   color: #6b7280;
   display: flex;
