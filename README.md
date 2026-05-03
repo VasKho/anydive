@@ -54,6 +54,17 @@ docker compose build
 docker compose up
 ```
 
+<details>
+  <summary>Note on docker setup with local models</summary>
+  If you're using deocker setup and decide to use self-hosted local models then you might encounter networking troubles with docker, since you will need to request localhost from backend running in docker.
+  
+  In such case you will need to use the following host in `.env` file
+  ```bash
+  LLM_SERVICE_URL="http://host.docker.internal:8080"
+  RERANKER_URL="http://host.docker.internal:8888"
+  ```
+</details>
+
 <h2 id="configuration">:hammer_and_wrench: Configuration</h2>
 
 The project is configured via `.env` file all available options are described below:
@@ -97,6 +108,7 @@ The project was tested locally with [Qwen3.5-2B](https://huggingface.co/unsloth/
   # bge-reranker
   llama-server -m bge-reranker-v2-m3-Q4_K_M.gguf \
     -a bge-reranker \
+    --port 8888 \
     --rerank
   ```
 </details>
