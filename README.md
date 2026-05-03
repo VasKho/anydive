@@ -7,21 +7,21 @@ This project is a toy application designed to explore and demonstrate Knowledge-
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>Domain recommendation:</h3>
+      <h3>:thinking: Domain recommendation:</h3>
       <p>Recommends specific domains tailored to user preferences.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>Knowledge augmentation:</h3>
+      <h3>:monocle_face: Knowledge augmentation:</h3>
       <p>Leverages RDF ontologies to ground LLM responses with structured knowledge, ensuring accuracy and relevance.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Answer refinement:</h3>
+      <h3>:repeat: Answer refinement:</h3>
       <p>Enhances the quality and contextuality of LLM-generated answers by integrating external knowledge.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>Basic dialogue support:</h3>
+      <h3>:performing_arts: Basic dialogue support:</h3>
       <p>Handles simple conversational turns and can manage situations where predefined intents are not triggered.</p>
     </td>
   </tr>
@@ -29,7 +29,7 @@ This project is a toy application designed to explore and demonstrate Knowledge-
 
 ## :white_check_mark: Installation
 
-The project requires to connect to LLMs, so despite the below steps you need to configure URLs of thirdparty one or deploy your own. (see the [Configuration](#configuration) section)
+The project requires to connect to LLMs, so despite the below steps you need to configure urls of thirdparty one or deploy your own. (see the [Configuration](#configuration) section)
 
 ### Local Setup
 
@@ -54,4 +54,49 @@ docker compose build
 docker compose up
 ```
 
-<h3 id="configuration">:hammer_and_wrench: Configuration</h3>
+<h2 id="configuration">:hammer_and_wrench: Configuration</h2>
+
+The project is configured via `.env` file all available options are described below:
+
+```bash
+# Public url of application backend
+ANYDIVE_API_URL="http://localhost:8000"
+
+# Urls to connect to llm services and used model names
+LLM_SERVICE_URL="http://localhost:8080"
+LLM_MODEL_NAME="qwen35-2b"
+
+RERANKER_URL="http://localhost:8888"
+RERANKER_MODEL_NAME="bge-reranker"
+
+# Path to database file
+DB_PATH="anydive.db"
+# Set to anything if you want to disable /docs and /redocs endpoints
+DISABLE_DOCS=true
+# Set log level of backend (default: info)
+# debug | info | warning | error | critical
+LOG_LEVEL=info
+```
+
+## Language models being used
+
+Currently project uses two main classes of language models: general-purpose LLM and reranker. All these must use OpenAI compatible API.
+
+The project was tested locally with [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) in Q4_K_M quantization as general-purpose model and [bge-reranker-v2-m3](https://huggingface.co/gpustack/bge-reranker-v2-m3-GGUF) in the same quantization.
+
+<details>
+  <summary>Local deployment with llama-cpp</summary>
+  
+  ```bash
+  # Qwen3.5-2B
+  llama-server -m Qwen3.5-2B-Q4_K_M.gguf \
+    -a qwen35-2b \
+    --top-k 20 \
+    --top-p 0.95
+    
+  # bge-reranker
+  llama-server -m bge-reranker-v2-m3-Q4_K_M.gguf \
+    -a bge-reranker \
+    --rerank
+  ```
+</details>
