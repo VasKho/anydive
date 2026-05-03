@@ -3,6 +3,7 @@ from SPARQLWrapper import JSON, SPARQLWrapper
 from anydive.agents.base_agent import AgentParams, AgentResponse, BaseAgent
 from anydive.chat import Message
 from anydive.config import logger
+from anydive.database import user_manager
 from anydive.llm_service import LLMService
 
 from .prompts import FIND_DOMAINS

@@ -9,7 +9,7 @@ from sqlmodel import Session, delete, select
 
 from anydive.agents import AgentRouter
 from anydive.agents.base_agent import AgentResponse
-from anydive.database import engine
+from anydive.database import engine, user_manager
 
 from .models import Chat, Message
 
@@ -61,6 +61,8 @@ def set_title(id: str, title: str = Body()):
 
 @chat_router.post("/api/chat/message/{id}")
 async def message(id: str, message: Message):
+    if not user_manager.user_exists():
+        user_manager.create_user("Test User 1", "en")
     with Session(engine) as session:
         query = select(Chat).where(Chat.id == id)
         chat = session.exec(query).first()

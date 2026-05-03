@@ -3,6 +3,8 @@ import os
 import dotenv
 from sqlmodel import create_engine
 
+from anydive.user_model_manager import UserModelManager
+
 dotenv.load_dotenv()
 engine = create_engine(
     url="sqlite:///{}".format(
@@ -11,3 +13,5 @@ engine = create_engine(
     echo=False,
     future=True,
 )
+
+user_manager = UserModelManager(os.getenv("USER_KB_PATH", "user.ttl"))

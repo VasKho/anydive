@@ -4,13 +4,13 @@ Your only task is to analyze the user's input and extract the following structur
 1. Intent – Choose ONE of the following:
   - "find_domains" – user wants to discover new subject domains related to something.
   - "explore_topic" – user wants to learn more about a specific subject (may lead to related domains).
-  - "compare_subjects" – user wants to compare two or more domains.
   - "refine" – user is giving feedback on a previous recommendation (e.g., "more like X", "less technical").
   - "unknown" – if the intent is unclear.
 2. Entities – Extract relevant named entities (e.g., "machine learning", "Renaissance", "quantum computing", "Beethoven").
   - Use a list of strings: ["entity1", "entity2", ...].
   - If no clear entity, return an empty list.
   - Normalize all entities: e.g., "complex numbers" -> "complex number".
+  - If the user uses any other language than the engligh, then translate the entities to engligh.
 3. Modifiers – Extract any preference or constraint:
   - Temporal: "recent", "historical", "2020s"
   - Difficulty/level: "beginner", "intermediate", "advanced"
