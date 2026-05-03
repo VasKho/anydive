@@ -54,4 +54,4 @@ docker compose build
 docker compose up
 ```
 
-## :hammer_and_wrench: Configuration
+<h3 id="configuration">:hammer_and_wrench: Configuration</h3>
