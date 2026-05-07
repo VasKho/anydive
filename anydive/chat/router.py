@@ -1,4 +1,3 @@
-import json
 import time
 from hashlib import sha1
 from typing import AsyncGenerator
@@ -7,8 +6,8 @@ from fastapi import APIRouter, Body
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, delete, select
 
-from anydive.agents import AgentRouter
-from anydive.agents.base_agent import AgentResponse
+from anydive.agents.models import AgentState
+from anydive.agents.pipeline import AgentPipeline
 from anydive.database import engine, user_manager
 
 from .models import Chat, Message
@@ -68,19 +67,10 @@ async def message(id: str, message: Message):
         chat = session.exec(query).first()
         chat.messages.append(message.__dict__)
 
-        router = AgentRouter()
-        prev_artifact = AgentResponse()
-        if chat.artifacts:
-            tmp = json.loads(chat.artifacts)
-            prev_artifact = AgentResponse(
-                agent=tmp["agent"], artifacts=str(tmp["artifacts"])
-            )
-        context = [Message(**msg) for msg in chat.messages[-3:]]
-        result = router.run(context, prev_artifact)
-        result_json = result.model_dump_json(exclude={"input", "output"})
-        stream = save_answer(id, result.output)
+        state = AgentState(messages=chat.messages[-3:], recs=chat.artifacts)
 
-        chat.artifacts = result_json
+        pipeline = AgentPipeline()
+        stream = save_answer(id, pipeline, pipeline.run(state))
         session.add(chat)
         session.commit()
 
@@ -94,14 +84,18 @@ async def message(id: str, message: Message):
     )
 
 
-async def save_answer(id: int, generator: AsyncGenerator) -> AsyncGenerator[str, None]:
+async def save_answer(
+    id: int, pipeline: AgentPipeline, generator: AsyncGenerator
+) -> AsyncGenerator[str, None]:
     collected = ""
     async for tok in generator:
         collected += tok
         yield tok
+    final = await pipeline.get_state()
     with Session(engine) as session:
         query = select(Chat).where(Chat.id == id)
         chat = session.exec(query).first()
         chat.messages.append({"role": "assistant", "content": collected})
+        chat.artifacts = final.values["recs"]
         session.add(chat)
         session.commit()
